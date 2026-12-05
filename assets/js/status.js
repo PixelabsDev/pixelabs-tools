@@ -148,10 +148,12 @@
       "</div>";
   }
 
+  var MEGAPHONE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+
   function render(j) {
     var banner = document.getElementById("maint-banner");
     if (banner && j && j.announcement) {
-      document.getElementById("maint-head").textContent = "\uD83D\uDCE3 " + (j.company || "Service status");
+      document.getElementById("maint-head").innerHTML = MEGAPHONE_ICON + "<span>" + esc(j.company || "Service status") + "</span>";
       document.getElementById("maint-body").textContent = j.announcement;
       document.getElementById("maint-foot").textContent = "";
       banner.hidden = false;

@@ -126,6 +126,9 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) convert(); });
   window.addEventListener("focus", convert);
 
+  var SUN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var MOON_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
   /* A sun/moon badge, so "is it day or night there?" reads at a glance,
      without reading a single number. It comes from the same solar maths the
      map uses, so the list and the map can never disagree. */
@@ -134,7 +137,8 @@
     span.className = "dn";
     var day = (window.TZMap && TZMap.isDayAt) ? TZMap.isDayAt(zone, when) : null;
     if (day === null) return span;
-    span.textContent = day ? "\u2600\uFE0F" : "🌙";
+    span.classList.add(day ? "is-day" : "is-night");
+    span.innerHTML = day ? SUN_ICON : MOON_ICON;
     span.title = day ? "Daytime there" : "Night there";
     span.setAttribute("aria-label", day ? "daytime" : "night");
     return span;

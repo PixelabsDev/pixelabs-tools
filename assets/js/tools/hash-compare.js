@@ -46,9 +46,12 @@
     });
   }
 
+  var CHECK_ICON = '<svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+  var X_ICON = '<svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+
   function compare() {
     var a = state.a, b = state.b;
-    els.verdict.innerHTML = '<div class="msg busy" style="display:block">Hashing both files…</div>';
+    els.verdict.innerHTML = '<div class="msg busy msg-block">Hashing both files…</div>';
     els.hashesWrap.classList.remove("hidden");
     els.result.classList.remove("hidden");
     els.result.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -60,15 +63,15 @@
       var same = a.hash === b.hash && a.size === b.size;
       if (same) {
         els.verdict.innerHTML =
-          '<div class="msg ok" style="display:block; font-size:1.05rem">✅ <b>Identical files.</b> Both files are byte-for-byte the same (same SHA-256 and size).</div>';
+          '<div class="msg ok msg-lg">' + CHECK_ICON + '<b>Identical files.</b> Both files are byte-for-byte the same (same SHA-256 and size).</div>';
       } else {
         var sameSize = a.size === b.size ? "Sizes match, but the contents differ." :
           "Sizes differ: " + formatBytes(a.size) + " vs " + formatBytes(b.size) + ".";
         els.verdict.innerHTML =
-          '<div class="msg err" style="display:block; font-size:1.05rem">❌ <b>Different files.</b> ' + sameSize + "</div>";
+          '<div class="msg err msg-lg">' + X_ICON + '<b>Different files.</b> ' + sameSize + "</div>";
       }
     }).catch(function () {
-      els.verdict.innerHTML = '<div class="msg err" style="display:block">Could not hash these files (are they very large?).</div>';
+      els.verdict.innerHTML = '<div class="msg err msg-block">Could not hash these files (are they very large?).</div>';
     });
   }
 

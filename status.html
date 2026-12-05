@@ -5,68 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cloud Status | PixelAbs Tools</title>
   <meta name="description" content="Live uptime and health of the optional PixelAbs Tools cloud processing services. Local tools are never affected and always work.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/status.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="Cloud Status | PixelAbs Tools">
+  <meta property="og:description" content="Live uptime and health of the optional PixelAbs Tools cloud processing services. Local tools are never affected and always work.">
+  <meta property="og:url" content="https://tools.pixelabs.in/status.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cloud Status | PixelAbs Tools">
+  <meta name="twitter:description" content="Live uptime and health of the optional PixelAbs Tools cloud processing services. Local tools are never affected and always work.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#6366f1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/css/style.css">
-  <style>
-    .panel.maint {
-      border-color: color-mix(in srgb, var(--warning) 60%, transparent);
-      background: color-mix(in srgb, var(--warning) 16%, transparent);
-      border-left-width: 4px;
-    }
-    .maint-head { font-weight: 700; font-size: 1.02rem; }
-    .maint p { margin: 8px 0 0; }
-    .maint-sub { color: var(--text-2); font-size: .85rem; }
-    .dot-big.warn { background: var(--warning); animation: pulse-dot 2s infinite; }
-
-    .hero-state { display: flex; align-items: center; gap: 16px; }
-    .dot-big {
-      width: 16px; height: 16px; border-radius: 50%; flex: 0 0 auto;
-      background: var(--text-2);
-    }
-    .dot-big.ok { background: var(--success); animation: pulse-dot 2s infinite; }
-    .dot-big.bad { background: var(--danger); animation: pulse-dot 2s infinite; }
-    @keyframes pulse-dot {
-      0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
-      70%  { box-shadow: 0 0 0 9px color-mix(in srgb, currentColor 0%, transparent); }
-      100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, transparent); }
-    }
-    .hero-title { font-size: 1.15rem; font-weight: 700; letter-spacing: .2px; }
-    .hero-sub { color: var(--text-2); font-size: .85rem; margin-top: 2px; }
-    .mon-card + .mon-card, #monitors + .panel { margin-top: 14px; }
-    .mon-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .mon-name { font-weight: 700; }
-    .mon-host { color: var(--text-2); font-size: .8rem; margin-top: 2px; word-break: break-all; }
-    .badge { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-    .badge.up   { color: var(--success); background: color-mix(in srgb, var(--success) 14%, transparent); border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); }
-    .badge.down { color: var(--danger);  background: color-mix(in srgb, var(--danger) 14%, transparent);  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent); }
-    .badge.off  { color: var(--text-2);  background: var(--surface); border: 1px solid var(--border); }
-    .stats-row { display: flex; gap: 22px; margin: 14px 0 4px; flex-wrap: wrap; }
-    .stat .k { color: var(--text-2); font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; }
-    .stat .v { font-size: 1.05rem; font-weight: 700; }
-    .bars { display: flex; gap: 2px; margin: 14px 0 4px; align-items: stretch; height: 34px; }
-    .bars i { flex: 1; border-radius: 2px; min-width: 2px; background: var(--border); }
-    .bars i.g { background: var(--success); }
-    .bars i.r { background: var(--danger); }
-    .bars i.y { background: var(--warning); }
-    .bars-scale { display: flex; justify-content: space-between; color: var(--text-2); font-size: .72rem; }
-    .mon-meta { color: var(--text-2); font-size: .8rem; margin-top: 12px; }
-    .sec-title { font-size: 1rem; font-weight: 700; margin: 24px 0 10px; letter-spacing: -.01em; }
-    .stale-note { margin-top: 10px; color: var(--danger); font-size: .85rem; display: none; }
-  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Cloud Status | PixelAbs Tools",
+        "url": "https://tools.pixelabs.in/status.html",
+        "description": "Live uptime and health of the optional PixelAbs Tools cloud processing services. Local tools are never affected and always work.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "PixelAbs Tools",
+          "url": "https://tools.pixelabs.in/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "PixelAbs Tools",
+            "item": "https://tools.pixelabs.in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Cloud Status",
+            "item": "https://tools.pixelabs.in/status.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="index.html">
-        <img src="assets/img/icon-192.png" alt="PixelAbs Tools logo">
+        <img src="assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
         <span>PixelAbs&nbsp;Tools</span>
       </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="index.html">Tools</a>
+        <a href="about.html">About</a>
+        <a href="status.html" aria-current="page">Status</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
       <div class="header-actions">
-        <span class="privacy-pill"><span class="dot"></span><span class="label">100% local processing</span></span>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">100% local processing</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -75,18 +92,25 @@
     <div class="container">
 
       <div class="tool-head">
-        <a class="back" href="index.html">← All tools</a>
-        <h1><span class="icon">📡</span> Cloud Status</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">Cloud Status</span>
+        </nav>
+        <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Cloud Status</h1>
         <p class="desc">Live health of our optional cloud processing services. Every local tool on this site keeps working even when a cloud service is down.</p>
       </div>
 
-      <div class="panel maint" id="maint-banner" hidden>
+      <section class="panel prose-panel maint" id="maint-banner" hidden>
         <div class="maint-head" id="maint-head"></div>
         <p id="maint-body"></p>
         <p class="maint-sub" id="maint-foot"></p>
-      </div>
+      </section>
 
-      <div class="panel" id="hero-panel">
+      <section class="panel prose-panel" id="hero-panel">
         <div class="hero-state">
           <span class="dot-big" id="hero-dot"></span>
           <div>
@@ -94,16 +118,16 @@
             <div class="hero-sub" id="hero-sub">Fetching live uptime data</div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div id="monitors"></div>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>What this page tracks</h2>
         <p>PixelAbs Tools runs <b>entirely in your browser</b> — image compression, PDF merge, QR codes and every other local tool work offline and never touch a server. Only a few optional heavy operations (like large video-to-GIF conversions) can use a <b>cloud mode</b>, and that is what this page monitors.</p>
         <p>If a cloud service shows downtime here, the site still works — only the optional cloud mode of that one operation is affected, and it switches back to local processing automatically.</p>
         <p class="mon-meta">Live uptime data from <a href="https://status.pixelabs.in/" target="_blank" rel="noopener">Better Stack ↗</a> · this page auto-refreshes every 60 seconds. You can also open the <a href="https://status.pixelabs.in/" target="_blank" rel="noopener">hosted status page ↗</a>.</p>
-      </div>
+      </section>
 
     </div>
   </main>
@@ -112,16 +136,18 @@
     <div class="inner">
       <div class="footer-slim">
         <div class="footer-brand">
-          <a class="footer-logo" href="index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <a class="footer-logo" href="index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
           <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
         </div>
-        <div class="links">
+        <nav class="links" aria-label="Footer navigation">
           <a href="index.html">All tools</a>
+          <a href="about.html">About</a>
+          <a href="status.html">Status</a>
           <a href="terms.html">Terms</a>
           <a href="privacy.html">Privacy</a>
           <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
-          <span>© <span id="year"></span></span>
-        </div>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
       </div>
       <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
     </div>
