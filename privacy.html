@@ -5,22 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy | PixelAbs Tools</title>
   <meta name="description" content="Privacy Policy for PixelAbs Tools — free browser-based utilities. No accounts, no tracking, no ads. Files are processed on your device by default.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="Privacy Policy | PixelAbs Tools">
+  <meta property="og:description" content="Privacy Policy for PixelAbs Tools — free browser-based utilities. No accounts, no tracking, no ads. Files are processed on your device by default.">
+  <meta property="og:url" content="https://tools.pixelabs.in/privacy.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Privacy Policy | PixelAbs Tools">
+  <meta name="twitter:description" content="Privacy Policy for PixelAbs Tools — free browser-based utilities. No accounts, no tracking, no ads. Files are processed on your device by default.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#6366f1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Privacy Policy | PixelAbs Tools",
+        "url": "https://tools.pixelabs.in/privacy.html",
+        "description": "Privacy Policy for PixelAbs Tools — free browser-based utilities. No accounts, no tracking, no ads. Files are processed on your device by default.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "PixelAbs Tools",
+          "url": "https://tools.pixelabs.in/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "PixelAbs Tools",
+            "item": "https://tools.pixelabs.in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privacy Policy",
+            "item": "https://tools.pixelabs.in/privacy.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="index.html">
-        <img src="assets/img/icon-192.png" alt="PixelAbs Tools logo">
+        <img src="assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
         <span>PixelAbs&nbsp;Tools</span>
       </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="index.html">Tools</a>
+        <a href="about.html">About</a>
+        <a href="status.html">Status</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+      </nav>
       <div class="header-actions">
-        <span class="privacy-pill"><span class="dot"></span><span class="label">100% local processing</span></span>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">100% local processing</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -29,17 +92,24 @@
     <div class="container">
 
       <div class="tool-head">
-        <a class="back" href="index.html">← All tools</a>
-        <h1><span class="icon">🔒</span> Privacy Policy</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">Privacy Policy</span>
+        </nav>
+        <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span> Privacy Policy</h1>
         <p class="desc">Effective date: 8 October 2026 &middot; Applies to tools.pixelabs.in</p>
       </div>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>The short version</h2>
         <p>PixelAbs Tools has no user accounts, no sign-up, no cookies, no analytics, no ads and no third-party trackers. Your files are processed <b>on your own device, inside your browser</b>, by default — they never leave your device unless you explicitly choose the optional <b>Cloud</b> mode in a tool that offers it. We do not build profiles of visitors and we have nothing to sell. There is one exception worth knowing about up front: the <b>Toxicity Checker</b> needs a language model far too large to run on a phone, so it scores your text on our own server instead — that is described in full below.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>What we do not collect</h2>
         <ul>
           <li><b>No accounts or sign-ups</b> — we never ask for your name, email or any identifier to use the tools.</li>
@@ -48,9 +118,9 @@
           <li><b>No file or text retention</b> — files are never saved, backed up, or shared by us, in Local or Cloud mode (see below). The same is true of the text you send to the Toxicity Checker.</li>
           <li><b>No IP address storage by the application</b> — the app itself does not record your IP address or store it anywhere.</li>
         </ul>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Where your files are processed</h2>
         <p><b>Local mode (default in every tool):</b> all processing (compression, conversion, merging, splitting, formatting) runs entirely inside your browser using JavaScript and WebAssembly. Your files are not uploaded anywhere. The tools also work offline after your first visit.</p>
         <p><b>Cloud mode (optional, off by default):</b> a few tools offer an opt-in Cloud mode that can produce better results (for example Ghostscript-based PDF compression, or HEIC photo conversion on devices that cannot open HEIC). When you choose Cloud mode:</p>
@@ -61,9 +131,9 @@
           <li>If the server is unavailable, the tool automatically falls back to processing on your device.</li>
         </ul>
         <p>If you do not want a particular file transmitted anywhere at all, simply keep the mode set to Local — that is always the default.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Where your text is processed (Toxicity Checker)</h2>
         <p>Every other tool here works on files. The <b>Toxicity Checker</b> is different: it needs a language model that is far too large to run inside a phone browser, so it cannot work on your device the way the rest of the site does.</p>
         <p>When you use that tool:</p>
@@ -73,9 +143,9 @@
           <li>It is never used to train anything, never shared with anyone, and never linked to you.</li>
         </ul>
         <p>Because this one tool genuinely cannot run locally, there is no Local mode to switch to — the server always does the scoring. If you would rather not send a piece of text anywhere, simply do not paste it into this tool.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Anonymous technical reports</h2>
         <p>If a page fails to load, the site sends one small, anonymous report so we can fix problems. It contains only:</p>
         <ul>
@@ -84,14 +154,14 @@
           <li>a timestamp.</li>
         </ul>
         <p>Reports never include your IP address (as stored by the app), file names, file contents, or anything that identifies you. These are the only data the site ever sends home.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Information stored on your device</h2>
         <p>The site uses your browser's <b>localStorage</b> to remember your theme preference (dark or light) and to keep a local counter of how many bytes the tools have saved you. This data stays on your device and is never transmitted to us or anyone else. Clearing your browser data removes it.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Third-party services</h2>
         <ul>
           <li><b>Cloudflare</b> hosts this website and serves its pages. Their handling of network traffic is governed by Cloudflare's own privacy policy.</li>
@@ -99,22 +169,22 @@
           <li><b>Our own moderation server</b> — the Toxicity Checker runs on a second small server that we operate ourselves, hosted with <b>Amazon Web Services</b> and reachable only through Cloudflare on our own domain (<code>moderation.pixelabs.in</code>). It is our own server, not a third-party API: your text is scored in memory and discarded immediately, exactly as described above.</li>
           <li>An uptime monitoring service periodically checks a public health endpoint. It never sees or sends any user data.</li>
         </ul>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Children's privacy</h2>
         <p>The site is a general-purpose utility and is safe for all ages. Since we collect no personal information at all, no personal information of children is collected.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Changes to this policy</h2>
         <p>If we change this policy we will update the date at the top of this page. Because the site collects essentially nothing, changes will be rare.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Contact</h2>
         <p>Questions about privacy? Email <a href="#" class="email-link" data-email="68656c6c6f40706978656c6162732e696e">hello [at] pixelabs [dot] in</a>.</p>
-      </div>
+      </section>
 
     </div>
   </main>
@@ -123,16 +193,18 @@
     <div class="inner">
       <div class="footer-slim">
         <div class="footer-brand">
-          <a class="footer-logo" href="index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <a class="footer-logo" href="index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
           <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
         </div>
-        <div class="links">
+        <nav class="links" aria-label="Footer navigation">
           <a href="index.html">All tools</a>
+          <a href="about.html">About</a>
+          <a href="status.html">Status</a>
           <a href="terms.html">Terms</a>
           <a href="privacy.html">Privacy</a>
           <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
-          <span>© <span id="year"></span></span>
-        </div>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
       </div>
       <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
     </div>

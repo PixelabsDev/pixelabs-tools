@@ -5,22 +5,94 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PDF Link Remover — Strip Links &amp; Comments | PixelAbs Tools</title>
   <meta name="description" content="Remove every clickable link — or all comments and annotations — from a PDF, without changing how it looks. Text, fonts and images stay exactly as they were.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/tools/pdf-remove-links.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="PDF Link Remover — Strip Links &amp; Comments | PixelAbs Tools">
+  <meta property="og:description" content="Remove every clickable link — or all comments and annotations — from a PDF, without changing how it looks. Text, fonts and images stay exactly as they were.">
+  <meta property="og:url" content="https://tools.pixelabs.in/tools/pdf-remove-links.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PDF Link Remover — Strip Links &amp; Comments | PixelAbs Tools">
+  <meta name="twitter:description" content="Remove every clickable link — or all comments and annotations — from a PDF, without changing how it looks. Text, fonts and images stay exactly as they were.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#6366f1">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+  <link rel="manifest" href="../manifest.json">
   <link rel="stylesheet" href="../assets/css/style.css">
+  <script type="application/ld+json">
+  {
+      "@context": "https://schema.org",
+      "@graph": [
+          {
+              "@type": "WebApplication",
+              "name": "PDF Link Remover",
+              "url": "https://tools.pixelabs.in/tools/pdf-remove-links.html",
+              "description": "Remove every clickable link — or all comments and annotations — from a PDF, without changing how it looks. Text, fonts and images stay exactly as they were.",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Any",
+              "browserRequirements": "Requires JavaScript. Runs locally in a modern web browser.",
+              "isAccessibleForFree": true,
+              "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+              },
+              "publisher": {
+                  "@type": "Organization",
+                  "name": "PixelAbs",
+                  "url": "https://tools.pixelabs.in/"
+              }
+          },
+          {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                  {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "PixelAbs Tools",
+                      "item": "https://tools.pixelabs.in/"
+                  },
+                  {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "PDF Link Remover",
+                      "item": "https://tools.pixelabs.in/tools/pdf-remove-links.html"
+                  }
+              ]
+          }
+      ]
+  }
+  </script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="../index.html">
-        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo">
+        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
         <span>PixelAbs&nbsp;Tools</span>
       </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="../index.html">Tools</a>
+        <a href="../about.html">About</a>
+        <a href="../status.html">Status</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
       <div class="header-actions">
-        <span class="privacy-pill"><span class="dot"></span><span class="label">100% local processing</span></span>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">100% local processing</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -29,27 +101,34 @@
     <div class="container">
 
       <div class="tool-head">
-        <a class="back" href="../index.html">← All tools</a>
-        <h1><span class="icon">🔗</span> PDF Link Remover</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">PDF Link Remover</span>
+        </nav>
+        <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 4 8"/><line x1="8" y1="12" x2="12" y2="12"/><line x1="2" y1="2" x2="22" y2="22"/></svg></span> PDF Link Remover</h1>
         <p class="desc">Strip every clickable link — or all comments and annotations — from a PDF, without changing how it looks.</p>
       </div>
 
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-labelledby="dz-title">
         <input type="file" id="file-input" accept="application/pdf,.pdf" class="hidden">
-        <span class="dz-emoji">🔗</span>
+        <span class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7"/><path d="M15 7h2a5 5 0 0 1 4 8"/><line x1="8" y1="12" x2="12" y2="12"/><line x1="2" y1="2" x2="22" y2="22"/></svg></span>
         <div class="dz-title" id="dz-title">Drop a PDF here or <b>browse</b></div>
         <div class="dz-sub">Great before sharing a file — nothing can send a reader somewhere unexpected</div>
       </div>
 
-      <div class="panel mt hidden" id="editor">
+      <section class="panel mt hidden" id="editor">
         <h2>Options</h2>
         <div class="option">
           <label class="field" for="proc">Processing</label>
-            <select id="proc">
+          <select id="proc">
             <option value="local" selected>Local — private (default)</option>
             <option value="cloud">Cloud — file is uploaded</option>
           </select>
-          <p class="muted" id="proc-note" style="font-size:.8rem; margin-top:8px;"></p>
+          <p class="muted note-xs mt-xs" id="proc-note"></p>
         </div>
         <p class="muted" id="doc-info"></p>
         <div class="options-grid">
@@ -65,17 +144,17 @@
           <button class="btn btn-primary" id="run-btn">Clean the PDF</button>
           <button class="btn btn-secondary btn-sm" id="clear-btn">Choose another PDF</button>
         </div>
-        <button class="btn btn-secondary" id="to-cloud" style="display:none; margin-top:10px;">Use Cloud instead — the file is uploaded</button>
+        <button class="btn btn-secondary mt-sm" id="to-cloud" style="display:none">Use Cloud instead — the file is uploaded</button>
         <div class="msg" id="msg" aria-live="polite" aria-atomic="true"></div>
-      </div>
+      </section>
 
-      <div class="panel mt">
+      <section class="panel mt">
         <h2>Why remove links from a PDF?</h2>
         <p class="muted">A PDF can carry invisible clickable areas. Share it and someone taps a line of text expecting nothing to happen — and lands on a website you never chose. Question banks, textbooks, invoices and downloaded forms often come with them built in.</p>
         <p class="muted">This tool removes those annotation objects and leaves the page itself completely alone: no re-rendering, no flattening, no image conversion. The text stays selectable, the fonts and diagrams stay sharp, and the layout cannot shift. The page count and the document's title/author metadata are kept too.</p>
         <p class="muted">The cleaned file carries one small marker in its metadata — <code>PixelAbs Tools - PDF Link Remover</code>, with <b>browser</b> or <b>cloud</b> saying where the work happened. Every PDF tool stamps something there; this one just says who did it. It is ordinary metadata, so our own Image Metadata tool (or any other) will strip it again if you would rather it were not there.</p>
         <p class="muted"><b>Links only</b> is the safe default — it removes the clickable areas and keeps your own comments and highlights. Choose <b>Everything</b> if you also want comments, sticky notes, highlights, stamps and form fields gone.</p>
-      </div>
+      </section>
 
     </div>
   </main>
@@ -84,14 +163,18 @@
     <div class="inner">
       <div class="footer-slim">
         <div class="footer-brand">
-          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
           <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
         </div>
-        <div class="links">
+        <nav class="links" aria-label="Footer navigation">
           <a href="../index.html">All tools</a>
+          <a href="../about.html">About</a>
+          <a href="../status.html">Status</a>
+          <a href="../terms.html">Terms</a>
+          <a href="../privacy.html">Privacy</a>
           <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
-          <span>© <span id="year"></span></span>
-        </div>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
       </div>
       <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
     </div>

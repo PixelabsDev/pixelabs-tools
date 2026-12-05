@@ -5,22 +5,94 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Image Resizer — Passport, Social Media Presets | PixelAbs Tools</title>
   <meta name="description" content="Resize images to exact pixel dimensions with presets for passport photos, signatures, and social media — 100% in your browser.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/tools/image-resizer.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="Image Resizer — Passport, Social Media Presets | PixelAbs Tools">
+  <meta property="og:description" content="Resize images to exact pixel dimensions with presets for passport photos, signatures, and social media — 100% in your browser.">
+  <meta property="og:url" content="https://tools.pixelabs.in/tools/image-resizer.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Image Resizer — Passport, Social Media Presets | PixelAbs Tools">
+  <meta name="twitter:description" content="Resize images to exact pixel dimensions with presets for passport photos, signatures, and social media — 100% in your browser.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#6366f1">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+  <link rel="manifest" href="../manifest.json">
   <link rel="stylesheet" href="../assets/css/style.css">
+  <script type="application/ld+json">
+  {
+      "@context": "https://schema.org",
+      "@graph": [
+          {
+              "@type": "WebApplication",
+              "name": "Image Resizer",
+              "url": "https://tools.pixelabs.in/tools/image-resizer.html",
+              "description": "Resize images to exact pixel dimensions with presets for passport photos, signatures, and social media — 100% in your browser.",
+              "applicationCategory": "MultimediaApplication",
+              "operatingSystem": "Any",
+              "browserRequirements": "Requires JavaScript. Runs locally in a modern web browser.",
+              "isAccessibleForFree": true,
+              "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+              },
+              "publisher": {
+                  "@type": "Organization",
+                  "name": "PixelAbs",
+                  "url": "https://tools.pixelabs.in/"
+              }
+          },
+          {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                  {
+                      "@type": "ListItem",
+                      "position": 1,
+                      "name": "PixelAbs Tools",
+                      "item": "https://tools.pixelabs.in/"
+                  },
+                  {
+                      "@type": "ListItem",
+                      "position": 2,
+                      "name": "Image Resizer",
+                      "item": "https://tools.pixelabs.in/tools/image-resizer.html"
+                  }
+              ]
+          }
+      ]
+  }
+  </script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="../index.html">
-        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo">
+        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
         <span>PixelAbs&nbsp;Tools</span>
       </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="../index.html">Tools</a>
+        <a href="../about.html">About</a>
+        <a href="../status.html">Status</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
       <div class="header-actions">
-        <span class="privacy-pill"><span class="dot"></span><span class="label">100% local processing</span></span>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">100% local processing</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -29,27 +101,34 @@
     <div class="container">
 
       <div class="tool-head">
-        <a class="back" href="../index.html">← All tools</a>
-        <h1><span class="icon">📐</span> Image Resizer</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">Image Resizer</span>
+        </nav>
+        <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span> Image Resizer</h1>
         <p class="desc">Resize images to exact pixel dimensions with presets for passport photos, signatures, and social media — 100% in your browser.</p>
       </div>
 
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-labelledby="dz-title">
         <input type="file" id="file-input" accept="image/*" class="hidden">
-        <span class="dz-emoji">📐</span>
+        <span class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg></span>
         <div class="dz-title" id="dz-title">Drop an image here or <b>browse</b></div>
         <div class="dz-sub">JPG · PNG · WEBP — single image, live preview</div>
       </div>
 
-      <div class="panel mt hidden" id="editor">
+      <section class="panel mt hidden" id="editor">
         <h2>Resize</h2>
         <div class="option">
           <label class="field" for="proc">Processing</label>
-            <select id="proc">
+          <select id="proc">
             <option value="local" selected>Local — private (default)</option>
             <option value="cloud">Cloud — file is uploaded</option>
           </select>
-          <p class="muted" id="proc-note" style="font-size:.8rem; margin-top:8px;"></p>
+          <p class="muted note-xs mt-xs" id="proc-note"></p>
         </div>
         <div class="options-grid">
           <div class="option">
@@ -82,7 +161,7 @@
             <label class="field" for="h">Height (px)</label>
             <input type="number" id="h" min="1">
           </div>
-          <div class="option" style="justify-content:flex-end;">
+          <div class="option option-end">
             <label class="check"><input type="checkbox" id="lock" checked> Lock aspect ratio</label>
           </div>
           <div class="option">
@@ -98,16 +177,16 @@
         <div class="btn-row">
           <button class="btn btn-primary" id="apply-btn">Resize image</button>
         </div>
-      </div>
+      </section>
 
-      <div class="panel mt hidden" id="preview-panel">
-        <h2>Preview & download</h2>
+      <section class="panel mt hidden" id="preview-panel">
+        <h2>Preview &amp; download</h2>
         <div class="result-summary" id="summary"></div>
         <img class="result-preview" id="preview" alt="Resized preview">
         <div class="btn-row mt">
           <button class="btn btn-primary" id="download-btn">Download resized image</button>
         </div>
-      </div>
+      </section>
 
     </div>
   </main>
@@ -116,14 +195,18 @@
     <div class="inner">
       <div class="footer-slim">
         <div class="footer-brand">
-          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
           <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
         </div>
-        <div class="links">
+        <nav class="links" aria-label="Footer navigation">
           <a href="../index.html">All tools</a>
+          <a href="../about.html">About</a>
+          <a href="../status.html">Status</a>
+          <a href="../terms.html">Terms</a>
+          <a href="../privacy.html">Privacy</a>
           <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
-          <span>© <span id="year"></span></span>
-        </div>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
       </div>
       <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
     </div>

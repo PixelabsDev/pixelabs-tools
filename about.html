@@ -5,22 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About Us | PixelAbs Tools</title>
   <meta name="description" content="About PixelAbs Tools — free, open-source, privacy-first browser utilities owned by PixelAbs. No sign-up, no ads, no uploads.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/about.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="About Us | PixelAbs Tools">
+  <meta property="og:description" content="About PixelAbs Tools — free, open-source, privacy-first browser utilities owned by PixelAbs. No sign-up, no ads, no uploads.">
+  <meta property="og:url" content="https://tools.pixelabs.in/about.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="About Us | PixelAbs Tools">
+  <meta name="twitter:description" content="About PixelAbs Tools — free, open-source, privacy-first browser utilities owned by PixelAbs. No sign-up, no ads, no uploads.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#6366f1">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "name": "About Us | PixelAbs Tools",
+        "url": "https://tools.pixelabs.in/about.html",
+        "description": "About PixelAbs Tools — free, open-source, privacy-first browser utilities owned by PixelAbs. No sign-up, no ads, no uploads.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "PixelAbs Tools",
+          "url": "https://tools.pixelabs.in/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "PixelAbs Tools",
+            "item": "https://tools.pixelabs.in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "About Us",
+            "item": "https://tools.pixelabs.in/about.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="index.html">
-        <img src="assets/img/icon-192.png" alt="PixelAbs Tools logo">
+        <img src="assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
         <span>PixelAbs&nbsp;Tools</span>
       </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="index.html">Tools</a>
+        <a href="about.html" aria-current="page">About</a>
+        <a href="status.html">Status</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
       <div class="header-actions">
-        <span class="privacy-pill"><span class="dot"></span><span class="label">100% local processing</span></span>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">100% local processing</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -29,47 +92,56 @@
     <div class="container">
 
       <div class="tool-head">
-        <a class="back" href="index.html">← All tools</a>
-        <h1><span class="icon">💡</span> About Us</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">About Us</span>
+        </nav>
+        <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span> About Us</h1>
         <p class="desc">Who we are, why this site exists, and why you can trust it with your files.</p>
       </div>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>What is PixelAbs Tools?</h2>
-        <p>PixelAbs Tools is a growing suite of <b>30+ free online utilities</b> — image compression, PDF merge & split, audio trimming, QR codes, developer helpers and more. Every tool runs <b>entirely inside your browser</b>: there is no sign-up, no ads, no file uploads and no tracking of any kind.</p>
+        <p>PixelAbs Tools is a growing suite of <b>30+ free online utilities</b> — image compression, PDF merge &amp; split, audio trimming, QR codes, developer helpers and more. Every tool runs <b>entirely inside your browser</b>: there is no sign-up, no ads, no file uploads and no tracking of any kind.</p>
         <p>We built it because most "free online tools" make you pay with your data. This one doesn't. Your files are processed by your own device, so they never leave your hands — you can even disconnect from the internet and most tools keep working.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Privacy first, by design</h2>
         <p>Every tool defaults to <b>local processing</b>. A few heavy operations (like large video-to-GIF conversions) optionally offer a cloud mode — it is clearly labelled, off by default, and warns you before your file is sent anywhere. Files sent to our free processing server are deleted immediately after processing. Nothing is ever stored.</p>
         <p>We don't use cookies for accounts (there are no accounts), no analytics scripts, and no third-party CDNs — even the fonts and libraries are self-hosted. The only data we ever collect is anonymous error messages, so we can fix bugs.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Open source</h2>
         <p>The entire project is <b>open source under the MIT license</b>. You can read every line of code, verify our privacy claims yourself, and even run your own copy:</p>
-        <p>🔗 <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">github.com/Vishalkumar-acad/pixelabs-tools</a></p>
+        <p><a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">github.com/Vishalkumar-acad/pixelabs-tools</a></p>
         <p>Self-hosting takes about two minutes — clone the repo, run one build script, and deploy it free on Cloudflare Pages. Full instructions are in the README.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Part of the PixelAbs family</h2>
         <p>PixelAbs Tools is owned and maintained by <b>PixelAbs</b> (pixelabs.in). It is part of a small family of services we are building:</p>
-        <p>✍️ <a href="https://web.pixelabs.in" target="_blank" rel="noopener">PixelAbs Blog</a> — share your thoughts and publish stories: a community platform for articles on business, design, life and technology.</p>
-        <p>🔧 <b>PixelAbs Tools</b> — this site: private, browser-based utilities for everyday tasks.</p>
+        <ul>
+          <li><a href="https://web.pixelabs.in" target="_blank" rel="noopener">PixelAbs Blog</a> — share your thoughts and publish stories: a community platform for articles on business, design, life and technology.</li>
+          <li><b>PixelAbs Tools</b> — this site: private, browser-based utilities for everyday tasks.</li>
+        </ul>
         <p>More services are on the way. You will always find the current list in the footer of every page.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>How it's built</h2>
         <p>No frameworks, no bundlers, no build drama — just plain HTML, CSS and vanilla JavaScript, because fast and simple beats fancy. The site is a Progressive Web App (PWA), so it installs on your phone and works offline. All third-party libraries are pinned versions, checksum-verified and served from our own origin.</p>
-      </div>
+      </section>
 
-      <div class="panel">
+      <section class="panel prose-panel">
         <h2>Contact</h2>
         <p>Found a bug, or want a new tool? We'd love to hear from you. Email <a href="#" class="email-link" data-email="68656c6c6f40706978656c6162732e696e">hello [at] pixelabs [dot] in</a> — or open an issue on <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>.</p>
-      </div>
+      </section>
 
     </div>
   </main>
@@ -78,16 +150,18 @@
     <div class="inner">
       <div class="footer-slim">
         <div class="footer-brand">
-          <a class="footer-logo" href="index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <a class="footer-logo" href="index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
           <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
         </div>
-        <div class="links">
+        <nav class="links" aria-label="Footer navigation">
           <a href="index.html">All tools</a>
+          <a href="about.html">About</a>
+          <a href="status.html">Status</a>
           <a href="terms.html">Terms</a>
           <a href="privacy.html">Privacy</a>
           <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
-          <span>© <span id="year"></span></span>
-        </div>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
       </div>
       <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
     </div>

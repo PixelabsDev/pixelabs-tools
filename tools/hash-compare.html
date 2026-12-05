@@ -5,22 +5,94 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>File Hash Comparer — Free, No Login | PixelAbs Tools</title>
   <meta name="description" content="Check whether two files are 100% identical — perfect after a download, copy or backup. Uses SHA-256, computed on your device.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/tools/hash-compare.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="File Hash Comparer — Free, No Login | PixelAbs Tools">
+  <meta property="og:description" content="Check whether two files are 100% identical — perfect after a download, copy or backup. Uses SHA-256, computed on your device.">
+  <meta property="og:url" content="https://tools.pixelabs.in/tools/hash-compare.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="File Hash Comparer — Free, No Login | PixelAbs Tools">
+  <meta name="twitter:description" content="Check whether two files are 100% identical — perfect after a download, copy or backup. Uses SHA-256, computed on your device.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#6366f1">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+  <link rel="manifest" href="../manifest.json">
   <link rel="stylesheet" href="../assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "File Hash Comparer",
+        "url": "https://tools.pixelabs.in/tools/hash-compare.html",
+        "description": "Check whether two files are 100% identical — perfect after a download, copy or backup. Uses SHA-256, computed on your device.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript. Runs locally in a modern web browser.",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "PixelAbs",
+          "url": "https://tools.pixelabs.in/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "PixelAbs Tools",
+            "item": "https://tools.pixelabs.in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "File Hash Comparer",
+            "item": "https://tools.pixelabs.in/tools/hash-compare.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
 
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="../index.html">
-        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo">
+        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
         <span>PixelAbs&nbsp;Tools</span>
       </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="../index.html">Tools</a>
+        <a href="../about.html">About</a>
+        <a href="../status.html">Status</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
       <div class="header-actions">
-        <span class="privacy-pill"><span class="dot"></span><span class="label">100% local processing</span></span>
-        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">◐</button>
+        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label">100% local processing</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -29,41 +101,54 @@
     <div class="container">
 
       <div class="tool-head">
-        <a class="back" href="../index.html">← All tools</a>
-        <h1><span class="icon">#️⃣</span> File Hash Comparer</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">File Hash Comparer</span>
+        </nav>
+        <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span> File Hash Comparer</h1>
         <p class="desc">Check whether two files are 100% identical — perfect after a download, copy or backup. Uses SHA-256, computed on your device.</p>
       </div>
 
-      <div class="panel">
-        <h2>File A</h2>
-        <div class="dropzone" id="dz-a">
-          <input type="file" id="fa" class="hidden">
-          <span class="dz-emoji">📄</span>
-          <div class="dz-title" id="fa-name">Drop or <b>browse</b> the first file</div>
-          <div class="dz-sub" id="fa-info">No file selected</div>
-        </div>
+      <div class="dropzone-pair">
+        <section class="panel">
+          <h2>File A</h2>
+          <div class="dropzone" id="dz-a" role="button" tabindex="0" aria-labelledby="fa-name">
+            <input type="file" id="fa" class="hidden">
+            <span class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <div class="dz-title" id="fa-name">Drop or <b>browse</b> the first file</div>
+            <div class="dz-sub" id="fa-info">No file selected</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>File B</h2>
+          <div class="dropzone" id="dz-b" role="button" tabindex="0" aria-labelledby="fb-name">
+            <input type="file" id="fb" class="hidden">
+            <span class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <div class="dz-title" id="fb-name">Drop or <b>browse</b> the second file</div>
+            <div class="dz-sub" id="fb-info">No file selected</div>
+          </div>
+        </section>
       </div>
 
-      <div class="panel">
-        <h2>File B</h2>
-        <div class="dropzone" id="dz-b">
-          <input type="file" id="fb" class="hidden">
-          <span class="dz-emoji">📄</span>
-          <div class="dz-title" id="fb-name">Drop or <b>browse</b> the second file</div>
-          <div class="dz-sub" id="fb-info">No file selected</div>
-        </div>
-      </div>
-
-      <div class="panel hidden" id="result-panel">
+      <section class="panel hidden" id="result-panel">
         <h2>Comparison</h2>
         <div id="verdict"></div>
-        <div class="option hidden" id="hashes-wrap" style="margin-top:14px">
-          <label class="field">SHA-256 (File A)</label>
-          <textarea id="ha" readonly style="min-height:58px; font-family:var(--mono); font-size:.72rem;"></textarea>
-          <label class="field" style="margin-top:10px">SHA-256 (File B)</label>
-          <textarea id="hb" readonly style="min-height:58px; font-family:var(--mono); font-size:.72rem;"></textarea>
+        <div class="option hidden mt-sm" id="hashes-wrap">
+          <div class="option">
+            <label class="field" for="ha">SHA-256 (File A)</label>
+            <textarea id="ha" class="textarea-hex" readonly></textarea>
+          </div>
+          <div class="option mt-xs">
+            <label class="field" for="hb">SHA-256 (File B)</label>
+            <textarea id="hb" class="textarea-hex" readonly></textarea>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   </main>
 
@@ -71,14 +156,18 @@
     <div class="inner">
       <div class="footer-slim">
         <div class="footer-brand">
-          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
           <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
         </div>
-        <div class="links">
+        <nav class="links" aria-label="Footer navigation">
           <a href="../index.html">All tools</a>
+          <a href="../about.html">About</a>
+          <a href="../status.html">Status</a>
+          <a href="../terms.html">Terms</a>
+          <a href="../privacy.html">Privacy</a>
           <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
-          <span>© <span id="year"></span></span>
-        </div>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
       </div>
       <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
     </div>
