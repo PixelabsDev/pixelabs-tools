@@ -84,14 +84,22 @@
     return String(v);
   }
 
+  var ICONS = {
+    file: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    gps: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    camera: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+    clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    list: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>'
+  };
+
   function row(k, v) {
-    return '<div class="file-row" style="justify-content:space-between; gap:10px;">' +
-      '<div class="meta" style="flex:1; min-width:0;"><div class="name">' + escapeHtml(k) + '</div></div>' +
-      '<div style="text-align:right; overflow-wrap:anywhere; max-width:60%;">' + escapeHtml(v) + '</div></div>';
+    return '<div class="file-row kv-row">' +
+      '<div class="meta"><div class="name">' + escapeHtml(k) + '</div></div>' +
+      '<div class="kv-val">' + escapeHtml(v) + '</div></div>';
   }
 
-  function section(title, html) {
-    return '<h2 style="font-size:1.05rem; margin:16px 0 8px;">' + title + '</h2>' + html;
+  function section(iconSvg, title, html) {
+    return '<h3 class="meta-section-title">' + iconSvg + '<span>' + title + '</span></h3>' + html;
   }
 
   function render(meta) {
@@ -115,14 +123,14 @@
         ["Dimensions", dims || "—"],
         ["Format", (state.file.type || "image").replace("image/", "").toUpperCase()]
       ];
-      html += section("📄 File", info.map(function (r) { return row(r[0], r[1]); }).join(""));
+      html += section(ICONS.file, "File", info.map(function (r) { return row(r[0], r[1]); }).join(""));
 
       /* GPS */
       var lat = meta.latitude, lon = meta.longitude;
       if (typeof lat === "number" && typeof lon === "number") {
         used.latitude = used.longitude = true;
-        html += section("📍 Location (GPS)", row("Latitude", lat.toFixed(6)) + row("Longitude", lon.toFixed(6)) +
-          '<p class="muted" style="font-size:.8rem; margin:8px 0 0;">Your exact position is embedded in this photo — ' +
+        html += section(ICONS.gps, "Location (GPS)", row("Latitude", lat.toFixed(6)) + row("Longitude", lon.toFixed(6)) +
+          '<p class="muted note-xs mt-xs">Your exact position is embedded in this photo — ' +
           '<a href="https://www.google.com/maps?q=' + lat + "," + lon + '" target="_blank" rel="noopener">see it on Google Maps</a>.</p>');
       }
 
@@ -134,7 +142,7 @@
           cam.push(row(k, fmt(k, meta[k])));
         }
       });
-      if (cam.length) html += section("📷 Camera & photo", cam.join(""));
+      if (cam.length) html += section(ICONS.camera, "Camera &amp; photo", cam.join(""));
 
       /* dates */
       var dates = [];
@@ -144,7 +152,7 @@
           dates.push(row(k, fmt(k, meta[k])));
         }
       });
-      if (dates.length) html += section("🕐 Date & time", dates.join(""));
+      if (dates.length) html += section(ICONS.clock, "Date &amp; time", dates.join(""));
 
       /* everything else */
       var other = [];
@@ -154,7 +162,7 @@
         if (v === null || v === undefined || typeof v === "object") return;
         other.push(row(k, fmt(k, v)));
       });
-      if (other.length) html += section("📋 Other tags (" + other.length + ")", other.join(""));
+      if (other.length) html += section(ICONS.list, "Other tags (" + other.length + ")", other.join(""));
 
       if (!lat && !cam.length && !dates.length && !other.length) {
         html += '<p class="msg ok">No metadata found — this file is already clean. ✓</p>';

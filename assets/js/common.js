@@ -4,10 +4,13 @@
 "use strict";
 
 /* ---------- Theme ---------- */
+var SUN_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
 function updateThemeButtons() {
   var isDark = document.documentElement.classList.contains("dark");
   document.querySelectorAll(".theme-toggle").forEach(function (btn) {
-    btn.textContent = isDark ? "☀️" : "🌙";
+    btn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
     var label = isDark ? "Switch to light theme" : "Switch to dark theme";
     btn.title = label;
     btn.setAttribute("aria-label", label);
@@ -289,11 +292,13 @@ function makeDropzone(opts) {
 
 /* ---------- Misc helpers ---------- */
 
+var ALERT_ICON = '<svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+
 /* Friendly banner when a vendored library has not been fetched yet */
 function missingLib(libName) {
   var head = document.querySelector(".tool-head") || document.body;
   head.insertAdjacentHTML("afterend",
-    "<div class='panel msg err' style='display:block'>⚠️ The <b>" + libName +
+    "<div class='panel msg err msg-block'>" + ALERT_ICON + "The <b>" + escapeHtml(libName) +
     "</b> library is not loaded. Run <code>bash build.sh</code> once (see README) " +
     "to download the vendored libraries, then reload this page.</div>");
 }
@@ -503,6 +508,43 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
+/* ---------- Mobile navigation toggle ---------- */
+document.addEventListener("DOMContentLoaded", function () {
+  var btn = document.querySelector(".nav-toggle");
+  var menu = document.getElementById("site-nav-menu");
+  if (!btn || !menu) return;
+
+  function closeMenu(returnFocus) {
+    if (!menu.classList.contains("open")) return;
+    menu.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    if (returnFocus) btn.focus();
+  }
+
+  btn.addEventListener("click", function () {
+    var isOpen = menu.classList.toggle("open");
+    btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  menu.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", function () { closeMenu(false); });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenu(true);
+  });
+
+  document.addEventListener("click", function (e) {
+    if (menu.classList.contains("open") && !menu.contains(e.target) && !btn.contains(e.target)) {
+      closeMenu(false);
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth >= 768) closeMenu(false);
+  });
+});
+
 /* ---------- Scroll reveal (elements pop in from below) ----------
    Progressive enhancement: the .reveal class only ever gets added by
    this script, so with JS off every element stays fully visible.
@@ -513,7 +555,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (reduce || !("IntersectionObserver" in window)) return;
 
   var targets = document.querySelectorAll(
-    ".hero, .section-title, .tool-card, .panel, .dropzone, .tool-head, .footer-grid, .footer-slim"
+    ".section-title, .tool-card, .panel, .dropzone, .footer-grid, .footer-slim"
   );
   if (!targets.length) return;
 
