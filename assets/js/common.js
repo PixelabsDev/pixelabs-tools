@@ -9,6 +9,8 @@ var MOON_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 
 function updateThemeButtons() {
   var isDark = document.documentElement.classList.contains("dark");
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", isDark ? "#111216" : "#f6f2ea");
   document.querySelectorAll(".theme-toggle").forEach(function (btn) {
     btn.innerHTML = isDark ? SUN_ICON : MOON_ICON;
     var label = isDark ? "Switch to light theme" : "Switch to dark theme";
