@@ -44,17 +44,30 @@
 
   els.format.addEventListener("change", function () {
     els.optQuality.style.visibility = els.format.value === "png" ? "hidden" : "visible";
+    updateProcNote();
   });
+
+  function cloudSupported() {
+    return !els.maxDim.value && (els.format.value === "png" || Number(els.quality.value) === 90);
+  }
 
   function updateProcNote() {
     if (!els.procNote) return;
     if (els.proc.value === "cloud") {
-      els.procNote.textContent = "Cloud mode: images are uploaded to our own processing server, converted, and deleted immediately — nothing is stored. Bonus: HEIC (iPhone) photos work in the cloud even though browsers cannot open them. If the server is busy, the tool falls back to local processing automatically.";
+      if (!cloudSupported()) {
+        els.procNote.textContent = "Custom quality or maximum dimension requires Local processing: Cloud supports format conversion at 90% JPEG/WEBP quality and no custom resizing. Your selections are preserved and no files will be uploaded.";
+        return;
+      }
+      els.procNote.textContent = "Cloud mode: conversion at the server's fixed 90% JPEG/WEBP quality, or lossless PNG, with no custom resizing. Images are uploaded to our own processing server, converted, and may use temporary files during processing. Bonus: HEIC (iPhone) photos work in the cloud even though browsers cannot open them. If the server is busy, the tool falls back to local processing automatically.";
     } else {
       els.procNote.textContent = "How it works (local): conversion runs entirely on your device — nothing ever leaves it. Works offline too.";
     }
   }
   if (els.proc) els.proc.addEventListener("change", updateProcNote);
+  [els.maxDim, els.quality].forEach(function (el) {
+    el.addEventListener("input", updateProcNote);
+    el.addEventListener("change", updateProcNote);
+  });
   updateProcNote();
 
   els.quality.addEventListener("input", function () {
@@ -109,7 +122,9 @@
 
   els.convertBtn.addEventListener("click", function () {
     if (!files.length) return;
-    if (els.proc.value === "cloud") { runCloud(); return; }
+    if (els.proc.value === "cloud" && cloudSupported()) { runCloud(); return; }
+    if (els.proc.value === "cloud") { updateProcNote(); showMsg("Using Local to preserve your settings. No files will be uploaded.", "info"); }
+    localFallbacks = 0;
     els.convertBtn.disabled = true;
     els.progressWrap.classList.remove("hidden");
     els.progressBar.style.width = "4%";
@@ -179,9 +194,6 @@
     els.resultsPanel.classList.add("hidden");
 
     var fmtKey = { jpeg: "jpg", png: "png", webp: "webp" }[els.format.value] || "jpg";
-    var qualityPct = parseInt(els.quality.value, 10);
-    var maxDim = parseInt(els.maxDim.value, 10) || 0;
-
     localFallbacks = 0;
     var out = [];
     var chain = Promise.resolve();
@@ -192,9 +204,7 @@
         showMsg("Uploading " + f.name + " to the cloud server…", "info");
         return window.CloudTools.post("/image/convert", {
           file: f,
-          format: fmtKey,
-          quality: qualityPct,
-          max_dim: maxDim
+          format: fmtKey
         }, function (pct) {
           showMsg("Uploading " + f.name + "… " + pct + "%", "info");
         }, function (attempt) {
@@ -234,11 +244,11 @@
             });
             localFallbacks += failedIdx.length;
             if (failedIdx.length === files.length) {
-              showMsg("Cloud server unavailable — every file was processed on your device instead. Nothing was uploaded.", "info");
+              showMsg("Cloud server unavailable — every file was processed on your device instead. Earlier uploads may have reached the server.", "info");
             } else {
               showMsg("Cloud server unavailable for " + failedIdx.length + " file" +
                 (failedIdx.length > 1 ? "s" : "") +
-                " — processed on your device instead. Nothing was uploaded.", "info");
+                " — processed on your device instead. Earlier uploads may have reached the server.", "info");
             }
           })
         : Promise.resolve();
@@ -287,7 +297,7 @@
       (localFallbacks
         ? " The cloud server was unavailable, so " +
           (localFallbacks === files.length ? "every file was" : localFallbacks + " file(s) were") +
-          " processed on your device instead — nothing was uploaded."
+          " processed on your device instead — earlier uploads may have reached the server."
         : ""), "ok");
   }
 

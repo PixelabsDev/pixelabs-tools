@@ -178,6 +178,7 @@
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" id="make-btn">Create GIF</button>
+          <button class="btn btn-secondary hidden" id="cancel-btn">Cancel encoding</button>
         </div>
         <div class="progress-track hidden mt-sm" id="prog"><div class="progress-bar" id="prog-bar"></div></div>
         <div class="msg" id="msg" aria-live="polite" aria-atomic="true"></div>
@@ -185,7 +186,7 @@
 
       <section class="panel hidden" id="photo-panel">
         <h2>Your photos (in GIF order)</h2>
-        <p class="muted note-xs mt-0 mb-sm">The GIF takes the shape of your <b>first photo</b> — every photo is fitted in full, nothing gets cut off. Use the arrows to reorder and the time field to set how long each photo stays on screen.</p>
+        <p class="muted note-xs mt-0 mb-sm">The GIF takes the shape of your <b>first photo</b> — Contain fits each photo completely; Fill crops to fill the frame. Use the arrows to reorder and the time field to set how long each photo stays on screen.</p>
         <div class="file-list" id="photo-list"></div>
         <div class="options-grid">
           <div class="option">
@@ -214,6 +215,7 @@
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" id="photo-make">Create GIF from photos</button>
+          <button class="btn btn-secondary hidden" id="photo-cancel">Cancel encoding</button>
         </div>
         <div class="progress-track hidden mt-sm" id="photo-prog"><div class="progress-bar" id="photo-prog-bar"></div></div>
         <div class="msg" id="photo-msg"></div>
@@ -221,7 +223,7 @@
 
       <section class="panel hidden" id="result-panel">
         <h2>Your GIF</h2>
-        <img id="gif-img" class="gif-preview" alt="GIF preview">
+        <img id="gif-img" class="gif-preview" style="height:auto;object-fit:contain;max-width:100%" alt="GIF preview">
         <div class="btn-row btn-row-start mt">
           <button class="btn btn-primary" id="download-btn">Download GIF</button>
         </div>

@@ -61,17 +61,32 @@
     var target = els.mode.value === "target";
     els.targetOpt.classList.toggle("hidden", !target);
     els.qualityOpt.classList.toggle("hidden", target);
+    updateProcNote();
   });
+
+  function cloudSupported() {
+    var bytes = Number(els.targetKb.value) * Number(els.targetUnit.value);
+    return els.mode.value === "target" && els.format.value === "jpeg" &&
+      !els.maxDim.value && Number.isSafeInteger(bytes) && bytes >= 1024 && bytes % 1024 === 0;
+  }
 
   function updateProcNote() {
     if (!els.procNote) return;
     if (els.proc.value === "cloud") {
-      els.procNote.textContent = "Cloud mode: images are uploaded to our own processing server, compressed with optimized libraries, and deleted immediately — nothing is stored. HEIC (iPhone) photos are also supported. If the server is busy, the tool falls back to local processing automatically.";
+      if (!cloudSupported()) {
+        els.procNote.textContent = "These settings require Local processing: Cloud supports whole-KB target sizes, JPEG compression and no custom maximum dimension. Your selections are preserved and this run will stay on your device; no files will be uploaded.";
+        return;
+      }
+      els.procNote.textContent = "Cloud mode: JPEG compression with a whole-KB target; if compression does not help, the original file may be returned. Images are uploaded to our own processing server, compressed with optimized libraries, and may use temporary files during processing. HEIC (iPhone) photos are also supported. If the server is busy, the tool falls back to local processing automatically.";
     } else {
       els.procNote.textContent = "How it works (local): compression runs entirely on your device — nothing ever leaves it. Works offline too.";
     }
   }
   if (els.proc) els.proc.addEventListener("change", updateProcNote);
+  [els.format, els.maxDim, els.targetKb, els.targetUnit].forEach(function (el) {
+    el.addEventListener("input", updateProcNote);
+    el.addEventListener("change", updateProcNote);
+  });
   updateProcNote();
 
   els.quality.addEventListener("input", function () {
@@ -127,7 +142,9 @@
   els.compressBtn.addEventListener("click", run);
   function run() {
     if (!files.length) return;
-    if (els.proc.value === "cloud") { runCloud(); return; }
+    if (els.proc.value === "cloud" && cloudSupported()) { runCloud(); return; }
+    if (els.proc.value === "cloud") { updateProcNote(); showMsg("Using Local to preserve your settings. No files will be uploaded.", "info"); }
+    localFallbacks = 0;
     if (!("Worker" in window)) {
       showMsg("Your browser does not support Web Workers — compression will run on the main thread and may briefly freeze the page.", "info");
     }
@@ -223,9 +240,6 @@
       targetKb = Math.max(1, Math.round(amount * parseInt(els.targetUnit.value, 10) / 1024));
     }
     var fmtKey = els.format.value === "webp" ? "webp" : "jpg";
-    var qualityPct = parseInt(els.quality.value, 10);
-    var maxDim = parseInt(els.maxDim.value, 10) || 0;
-
     localFallbacks = 0;
     var out = [];
     var chain = Promise.resolve();
@@ -237,10 +251,7 @@
         return window.CloudTools.post("/image/compress", {
           file: f,
           level: "medium",
-          target_kb: targetKb,
-          quality: mode === "quality" ? qualityPct : 0,
-          max_dim: maxDim,
-          format: fmtKey
+          target_kb: targetKb
         }, function (pct) {
           showMsg("Uploading " + f.name + "… " + pct + "%", "info");
         }, function (attempt) {
@@ -281,11 +292,11 @@
             });
             localFallbacks += failedIdx.length;
             if (failedIdx.length === files.length) {
-              showMsg("Cloud server unavailable — every file was processed on your device instead. Nothing was uploaded.", "info");
+              showMsg("Cloud server unavailable — every file was processed on your device instead. Earlier uploads may have reached the server.", "info");
             } else {
               showMsg("Cloud server unavailable for " + failedIdx.length + " file" +
                 (failedIdx.length > 1 ? "s" : "") +
-                " — processed on your device instead. Nothing was uploaded.", "info");
+                " — processed on your device instead. Earlier uploads may have reached the server.", "info");
             }
           })
         : Promise.resolve();
@@ -357,7 +368,7 @@
       (localFallbacks
         ? "The cloud server was unavailable, so " +
           (localFallbacks === files.length ? "every file was" : localFallbacks + " file(s) were") +
-          " processed on your device instead — nothing was uploaded. "
+          " processed on your device instead; earlier uploads may have reached the server. "
         : "") +
       (failed ? failed + " file(s) could not be processed (" + failReason(res.filter(function (r) { return r.error; })[0] && res.filter(function (r) { return r.error; })[0].error) + ")." : ""), failed ? "info" : "ok");
     els.resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });

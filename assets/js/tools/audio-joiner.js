@@ -22,6 +22,7 @@
   var procNote = document.getElementById("proc-note");
   function isCloud() { return procEl && procEl.value === "cloud"; }
   function updateProcNote() {
+    els.join.textContent = isCloud() ? "Join & download (MP3)" : "Join & download (WAV)";
     if (!procNote) return;
     procNote.textContent = isCloud()
       ? "Cloud mode: the file is uploaded to our own processing server, processed, and deleted immediately — nothing is stored. If the server is busy, the tool falls back to local processing automatically."
@@ -42,13 +43,14 @@
     var jobs = list.map(function (f) {
       return readFileAsArrayBuffer(f).then(function (ab) {
         return ctx.decodeAudioData(ab).then(function (buf) {
-          files.push({ name: f.name, buffer: buf, file: f, id: ++uid });
+          return { name: f.name, buffer: buf, file: f, id: ++uid };
         }).catch(function () {
           showMsg("Skipped " + f.name + " — could not decode it.", "err");
         });
       });
     });
-    Promise.all(jobs).then(function () {
+    Promise.all(jobs).then(function (decoded) {
+      files = files.concat(decoded.filter(Boolean));
       renderList();
       if (files.length) els.editor.classList.remove("hidden");
     });
@@ -80,6 +82,8 @@
   function cloudJoin() {
     var gap = Math.max(0, Math.min(10, parseFloat(els.gap.value) || 0));
     var stop = null;
+    var count = files.length;
+    var seconds = files.reduce(function (sum, f) { return sum + f.buffer.duration; }, gap * (count - 1));
     CloudTools.post("/audio/join", {
       files: files.map(function (f) { return f.file; }),
       gap: gap
@@ -95,10 +99,10 @@
       if (stop) stop();
       var blob = new Blob([res.bytes], { type: "audio/mpeg" });
       downloadBlob(blob, "joined.mp3");
-      showMsg("Done! " + files.length + " files joined on the server into MP3 (" + formatBytes(blob.size) + ").", "ok");
+      showMsg("Done! " + count + " files joined on the server into MP3 (about " + seconds.toFixed(1) + "s, " + formatBytes(blob.size) + ").", "ok");
     }).catch(function () {
       if (stop) stop();
-      showMsg("Cloud server unavailable — joining on your device instead. Your file never left it.", "info");
+      showMsg("Cloud processing did not complete — joining on your device instead.", "info");
       localJoin();
     });
   }

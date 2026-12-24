@@ -1,8 +1,8 @@
 # PixelAbs Tools
 
-**Free online utilities. No login. No ads. No uploads.**
+**Free online utilities. No login. No ads. Local processing by default.**
 
-A privacy-first suite of everyday web tools that run **100% inside your browser**. Files are never uploaded to any server — everything is processed locally on your device, so it's fast, free forever, and completely private.
+A privacy-first suite of everyday web tools. Local mode processes files in your browser without uploading them. Supported tools offer optional Cloud mode over HTTPS; some cloud operations use temporary server files during processing and clean them up in normal operation. The Toxicity Checker uses server-side scoring and is currently unavailable.
 
 ## Tools
 
@@ -43,7 +43,7 @@ A privacy-first suite of everyday web tools that run **100% inside your browser*
 
 - **Zero authentication** — no sign-up, sign-in, or cookies for accounts
 - **100% ad-free** — no banners, pop-ups, or third-party trackers
-- **Privacy-first** — every computation happens in your browser (Web Workers + OffscreenCanvas); your files never leave your device
+- **Privacy-first** — Local mode processes files on your device (Web Workers + OffscreenCanvas); Cloud mode and the server-side Toxicity Checker disclose the data they send
 - **Works offline** — installable PWA with a service worker caching every tool
 - **Batch processing** — drop dozens of files at once, download results as a single ZIP
 - **Smart target-size compression** — enter "50 KB" and the algorithm finds the best quality that fits, auto-scaling dimensions if needed

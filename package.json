@@ -1,7 +1,7 @@
 {
   "name": "app",
   "version": "1.0.0",
-  "description": "**Free online utilities. No login. No ads. No uploads.**",
+  "description": "**Free online utilities. No login. No ads. Local processing by default.**",
   "main": "sw.js",
   "directories": {
     "test": "tests"

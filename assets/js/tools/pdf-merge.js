@@ -38,7 +38,7 @@
   function updateProcNote() {
     if (!procNote) return;
     procNote.textContent = isCloud()
-      ? "Cloud mode: the file is uploaded to our own processing server, processed, and deleted immediately — nothing is stored. If the server is busy, the tool falls back to local processing automatically."
+      ? "Cloud mode: the file is uploaded to our own processing server, processed, and may use temporary files during processing. If the server is busy, the tool falls back to local processing automatically."
       : "How it works (local): everything runs on your device — nothing ever leaves it. Works offline too.";
   }
   if (procEl) procEl.addEventListener("change", updateProcNote);
@@ -107,7 +107,7 @@
       els.mergeBtn.disabled = false;
     }).catch(function () {
       stop();
-      showMsg("Cloud server unavailable — merging on your device instead. Your files never left it.", "info");
+      showMsg("Cloud server unavailable — merging on your device instead. The earlier uploads may have reached the server.", "info");
       localMerge();
     });
   }
@@ -118,7 +118,7 @@
      decrypt one, and if it is told to ignore the encryption it will happily write
      out a file that no viewer can open. So never pass ignoreEncryption here: let
      the load fail and say so instead of handing back a broken file. */
-  var PROTECTED_MSG = 'A protected PDF cannot be rewritten in your browser. It carries an owner password or a permissions lock — which question banks, textbooks and downloaded forms often have. It opens normally, but rewriting it here would hand you back a file that will not open. Use Cloud mode instead: the server handles protected files properly, and the file is deleted as soon as the result comes back.';
+  var PROTECTED_MSG = 'A protected PDF cannot be rewritten in your browser. It carries an owner password or a permissions lock — which question banks, textbooks and downloaded forms often have. It opens normally, but rewriting it here would hand you back a file that will not open. Use Cloud mode instead: the server may handle PDFs with supported permissions locks, and temporary files may be used during processing.';
 
   function isProtected(err) {
     return /encrypt/i.test(String((err && err.message) || err));

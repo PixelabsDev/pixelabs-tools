@@ -92,24 +92,47 @@
     var L = [];
     var reds = rows();
 
-    if (els.www.value === "none" || els.www.value === "www" || els.optHttps.checked) {
+    var canonical = els.www.value === "www" ? "www." + d : d;
+    var alias = els.www.value === "www" ? d : "www." + d;
+    var enforceHost = els.www.value !== "skip";
+    function tls() {
+      L.push("    listen 443 ssl;");
+      L.push("    listen [::]:443 ssl;");
+      L.push("    # Install a certificate covering each server_name, then set its actual paths.");
+      L.push("    ssl_certificate /etc/letsencrypt/live/" + d + "/fullchain.pem;");
+      L.push("    ssl_certificate_key /etc/letsencrypt/live/" + d + "/privkey.pem;");
+    }
+    if (els.optHttps.checked) {
       L.push("server {");
       L.push("    listen 80;");
-      L.push("    listen 443 ssl;");
-      var host = els.www.value === "www" ? "www." + d : d;
-      var target = els.www.value === "www" ? "https://www." + d : "https://" + d;
-      L.push('    server_name ' + (els.www.value === "www" ? d : "www." + d) + ";");
-      if (els.www.value === "www") L.push('    server_name ' + host + ";");
-      L.push("    return 301 " + target + "$request_uri;");
-      L.push("}");
-      L.push("");
+      L.push("    listen [::]:80;");
+      L.push("    server_name " + canonical + (enforceHost ? " " + alias : "") + ";");
+      L.push("    return 301 https://" + canonical + "$request_uri;");
+      L.push("}", "");
+      if (enforceHost) {
+        L.push("server {");
+        tls();
+        L.push("    server_name " + alias + ";");
+        L.push("    return 301 https://" + canonical + "$request_uri;");
+        L.push("}", "");
+      }
+    } else if (enforceHost) {
+      L.push("server {");
+      L.push("    listen 80;");
+      L.push("    listen [::]:80;");
+      L.push("    server_name " + alias + ";");
+      L.push("    return 301 http://" + canonical + "$request_uri;");
+      L.push("}", "");
     }
-
     L.push("server {");
-    L.push("    listen 443 ssl;");
-    L.push("    listen [::]:443 ssl;");
-    L.push("    server_name " + (els.www.value === "www" ? "www." + d : d) + ";");
+    if (els.optHttps.checked) tls();
+    else {
+      L.push("    listen 80;");
+      L.push("    listen [::]:80;");
+    }
+    L.push("    server_name " + canonical + ";");
     L.push("");
+
     L.push("    root /var/www/html;");
     L.push("    index index.html index.htm;");
     L.push("");
@@ -125,7 +148,7 @@
     if (reds.length) {
       L.push("    # 301 redirects");
       reds.forEach(function (r) {
-        var to = /^https?:\/\//i.test(r.to) ? r.to : "https://" + (els.www.value === "www" ? "www." + d : d) + (r.to.charAt(0) === "/" ? r.to : "/" + r.to);
+        var to = /^https?:\/\//i.test(r.to) ? r.to : (els.optHttps.checked ? "https://" : "http://") + (els.www.value === "www" ? "www." + d : d) + (r.to.charAt(0) === "/" ? r.to : "/" + r.to);
         L.push("    location = " + (r.from.charAt(0) === "/" ? r.from : "/" + r.from) + " {");
         L.push("        return 301 " + to + ";");
         L.push("    }");
@@ -185,7 +208,7 @@
       L.push("");
       L.push("# 301 redirects");
       reds.forEach(function (r) {
-        var to = /^https?:\/\//i.test(r.to) ? r.to : "https://" + (els.www.value === "www" ? "www." + d : d) + (r.to.charAt(0) === "/" ? r.to : "/" + r.to);
+        var to = /^https?:\/\//i.test(r.to) ? r.to : (els.optHttps.checked ? "https://" : "http://") + (els.www.value === "www" ? "www." + d : d) + (r.to.charAt(0) === "/" ? r.to : "/" + r.to);
         L.push("Redirect 301 " + (r.from.charAt(0) === "/" ? r.from : "/" + r.from) + " " + to);
       });
     }

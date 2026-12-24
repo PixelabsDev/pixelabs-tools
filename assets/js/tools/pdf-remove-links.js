@@ -46,7 +46,7 @@
   function updateProcNote() {
     if (!procNote) return;
     procNote.textContent = isCloud()
-      ? "Cloud mode: the file is uploaded to our own processing server, processed, and deleted immediately — nothing is stored. If the server is busy, the tool falls back to local processing automatically."
+      ? "Cloud mode: the file is uploaded to our own processing server, processed, and may use temporary files during processing. If the server is busy, the tool falls back to local processing automatically."
       : "How it works (local): everything runs on your device — nothing ever leaves it. Works offline too.";
   }
   if (procEl) procEl.addEventListener("change", updateProcNote);
@@ -136,7 +136,7 @@
     "permissions lock, which question banks, textbooks and downloaded forms often " +
     "have. It opens normally, but a browser cannot safely rewrite it: Local mode " +
     "would hand you back a file that will not open. Switch Processing to Cloud " +
-    "above and try again — the server handles protected files properly, and the " +
+    "above and try again — the server may handle PDFs with supported permissions locks, and the " +
     "file is deleted as soon as the result comes back.";
 
   /* The explanation has to be somewhere the reader can see it: open the
@@ -296,7 +296,7 @@
       els.runBtn.disabled = false;
     }).catch(function () {
       stop();
-      showMsg("Cloud server unavailable — cleaning on your device instead. Your file never left it.", "info");
+      showMsg("Cloud server unavailable — cleaning on your device instead. The earlier upload may have reached the server.", "info");
       localRun();
     });
   }

@@ -19,68 +19,56 @@
 
   var lastPng = null;
 
-  /* The QR spec requires a quiet zone — a clear margin of 4 modules on
-     every side. Without it many scanners cannot find the code's edges.
-     qrcodejs fills its canvas edge-to-edge, so we recompose the image
-     onto a larger canvas with the proper margin before display/download. */
-  function withQuietZone(canvas, modules, bgColor) {
-    var size = canvas.width;
-    var mod = modules > 0 ? size / modules : size / 25;
-    var pad = Math.max(4, Math.round(4 * mod)); /* 4 modules per side */
-    var out = document.createElement("canvas");
-    out.width = size + pad * 2;
-    out.height = size + pad * 2;
-    var ctx = out.getContext("2d");
-    ctx.fillStyle = bgColor;
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, pad, pad);
-    return out;
+  /* Render square, integer-sized modules with at least four quiet modules
+     on every edge, inside the selected PNG dimensions. */
+  function renderQr(text, size, fg, bg, level) {
+    var temp = document.createElement("div");
+    var qr = new QRCode(temp, { text: text, width: size, height: size,
+      colorDark: fg, colorLight: bg, correctLevel: level });
+    var matrix = qr._oQRCode;
+    var count = matrix.getModuleCount();
+    var moduleSize = Math.floor(size / (count + 8));
+    if (moduleSize < 1) throw new Error("Increase the image size for this much text.");
+    var offset = Math.floor((size - count * moduleSize) / 2);
+    var canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = fg;
+    for (var row = 0; row < count; row++) {
+      for (var col = 0; col < count; col++) {
+        if (matrix.isDark(row, col)) ctx.fillRect(offset + col * moduleSize, offset + row * moduleSize, moduleSize, moduleSize);
+      }
+    }
+    return canvas;
   }
 
   els.genBtn.addEventListener("click", function () {
-    var text = els.text.value.trim();
-    if (!text) { toast("Enter some text or a URL first.", "err"); return; }
-
-    var size = parseInt(els.size.value, 10);
-
+    lastPng = null;
+    els.qrPanel.classList.add("hidden");
     els.qrHolder.innerHTML = "";
-
-    var qr = new QRCode(els.qrHolder, {
-      text: text,
-      width: size,
-      height: size,
-      colorDark: els.fg.value,
-      colorLight: els.bg.value,
-      correctLevel: QRCode.CorrectLevel[els.ecl.value]
-    });
-
-    /* qrcodejs renders asynchronously (via canvas → img). Compose the
-       quiet-zone version shortly after. */
-    setTimeout(function () {
-      var canvas = els.qrHolder.querySelector("canvas");
-      if (canvas) {
-        try {
-          var modules = qr._oQRCode ? qr._oQRCode.getModuleCount() : 0;
-          var padded = withQuietZone(canvas, modules, els.bg.value);
-          /* show exactly what will be downloaded */
-          els.qrHolder.innerHTML = "";
-          padded.style.width = "100%";
-          padded.style.height = "auto";
-          padded.style.display = "block";
-          els.qrHolder.appendChild(padded);
-          lastPng = padded.toDataURL("image/png");
-        } catch (e) { lastPng = null; }
-      }
+    var text = els.text.value;
+    if (!text.trim()) { toast("Enter some text or a URL first.", "err"); return; }
+    if (els.fg.value === els.bg.value) { toast("Choose different foreground and background colors.", "err"); return; }
+    try {
+      var canvas = renderQr(text, Number(els.size.value), els.fg.value, els.bg.value, QRCode.CorrectLevel[els.ecl.value]);
+      canvas.style.width = "100%";
+      canvas.style.height = "auto";
+      canvas.style.display = "block";
+      els.qrHolder.appendChild(canvas);
+      lastPng = canvas.toDataURL("image/png");
       els.qrPanel.classList.remove("hidden");
       els.qrPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+    } catch (e) {
+      toast("Could not generate QR code. Try less text, a larger size, or lower error correction.", "err");
+    }
   });
 
   els.downloadBtn.addEventListener("click", function () {
-    var canvas = els.qrHolder.querySelector("canvas");
-    if (!canvas) { toast("Generate a QR code first.", "err"); return; }
+    if (!lastPng) { toast("Generate a QR code first.", "err"); return; }
     var a = document.createElement("a");
-    a.href = lastPng || canvas.toDataURL("image/png");
+    a.href = lastPng;
     a.download = "qr-code.png";
     document.body.appendChild(a);
     a.click();

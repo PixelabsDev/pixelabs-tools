@@ -34,8 +34,9 @@
   function isCloud() { return procEl && procEl.value === "cloud"; }
   function updateProcNote() {
     if (!procNote) return;
+    if (els.mode.value === "split") { procNote.textContent = "Individual page ZIP creation runs locally on your device."; return; }
     procNote.textContent = isCloud()
-      ? "Cloud mode: the file is uploaded to our own processing server, processed, and deleted immediately — nothing is stored. If the server is busy, the tool falls back to local processing automatically."
+      ? "Cloud mode: the file is uploaded to our own processing server, processed, and may use temporary files during processing. If the server is busy, the tool falls back to local processing automatically."
       : "How it works (local): everything runs on your device — nothing ever leaves it. Works offline too.";
   }
   if (procEl) procEl.addEventListener("change", updateProcNote);
@@ -45,6 +46,9 @@
   els.mode.addEventListener("change", function () {
     var extract = els.mode.value === "extract";
     els.rangeWrap.style.visibility = extract ? "visible" : "hidden";
+    procEl.disabled = !extract;
+    if (!extract) procEl.value = "local";
+    updateProcNote();
   });
 
   /* A PDF can be "protected": an owner password set, or a permissions lock that
@@ -53,7 +57,7 @@
      decrypt one, and if it is told to ignore the encryption it will happily write
      out a file that no viewer can open. So never pass ignoreEncryption here: let
      the load fail and say so instead of handing back a broken file. */
-  var PROTECTED_MSG = 'A protected PDF cannot be rewritten in your browser. It carries an owner password or a permissions lock — which question banks, textbooks and downloaded forms often have. It opens normally, but rewriting it here would hand you back a file that will not open. Use Cloud mode instead: the server handles protected files properly, and the file is deleted as soon as the result comes back.';
+  var PROTECTED_MSG = 'A protected PDF cannot be rewritten in your browser. It carries an owner password or a permissions lock — which question banks, textbooks and downloaded forms often have. It opens normally, but rewriting it here would hand you back a file that will not open. Use Cloud mode instead: the server may handle PDFs with supported permissions locks, and temporary files may be used during processing.';
 
   function isProtected(err) {
     return /encrypt/i.test(String((err && err.message) || err));
@@ -103,6 +107,7 @@
   function parseRange(str, max) {
     var out = [];
     var seen = {};
+    if (!str.trim() || str.trim().toLowerCase() === "all") return Array.from({ length: max }, function (_, i) { return i; });
     var parts = str.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     if (!parts.length) throw new Error("Enter at least one page or range.");
     parts.forEach(function (part) {
@@ -143,7 +148,7 @@
       els.runBtn.disabled = false;
     }).catch(function () {
       stop();
-      showMsg("Cloud server unavailable — extracting on your device instead. Your file never left it.", "info");
+      showMsg("Cloud server unavailable — extracting on your device instead. The earlier upload may have reached the server.", "info");
       localRun();
     });
   }
@@ -174,7 +179,7 @@
           " (" + formatBytes(blob.size) + ").", "ok");
       } else {
         showMsg("Splitting " + state.pageCount + " pages…", "info");
-        if (typeof JSZip === "undefined") { toast("JSZip library not loaded — run bash build.sh (see README).", "err"); return; }
+        if (typeof JSZip === "undefined") throw new Error("JSZip library not loaded — run bash build.sh (see README).");
         var zip = new JSZip();
         for (var i = 0; i < state.pageCount; i++) {
           var one = await PDFDocument.create();

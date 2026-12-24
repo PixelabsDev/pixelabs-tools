@@ -117,6 +117,8 @@
       els.x2jWrap.classList.remove("hidden");
       msg(els.msg1, "Converted to JSON.", "ok");
     } catch (e) {
+      els.x2jOut.value = "";
+      els.x2jWrap.classList.add("hidden");
       msg(els.msg1, e.message || "Invalid XML — check the tags.", "err");
     }
   });
@@ -135,70 +137,74 @@
       .replace(/"/g, "&" + "quot;");
   }
   function safeTag(tag) {
-    var t = String(tag).replace(/[^A-Za-z0-9_.-]/g, "_");
-    if (!/^[A-Za-z_]/.test(t)) t = "_" + t;
+    var t = String(tag);
+    // Reject invalid XML names rather than silently changing data keys.
+    if (!/^[\p{L}_][\p{L}\p{N}\p{M}_.-]*(?::[\p{L}_][\p{L}\p{N}\p{M}_.-]*)?$/u.test(t)) throw new Error("Invalid XML element or attribute name: " + t);
     return t;
   }
   function jsonToXml(key, val, indent) {
-    var pad = new Array(indent + 1).join("  ");
+    if (indent >= 128) throw new Error("JSON nesting is too deep (128 levels maximum).");
+    var pad = "  ".repeat(indent);
     var tag = safeTag(key);
+    if (Array.isArray(val)) {
+      return val.map(function (item) { return jsonToXml(key, item, indent); }).join("");
+    }
     var attrs = "";
-    var inner = "";
-    var i;
-
-    if (val !== null && typeof val === "object" && !Array.isArray(val)) {
-      var keys = Object.keys(val);
-      var innerArr = [];
-      for (i = 0; i < keys.length; i++) {
-        var k = keys[i];
+    var children = [];
+    var content = "";
+    if (val !== null && typeof val === "object") {
+      Object.keys(val).forEach(function (k) {
         if (k.charAt(0) === "@") {
-          attrs += " " + safeTag(k.slice(1)) + '="' + esc(val[k]) + '"';
+          if (val[k] !== null && typeof val[k] === "object") throw new Error("XML attribute values must be scalar.");
+          attrs += " " + safeTag(k.slice(1)) + '="' + esc(val[k] === null ? "" : val[k]) + '"';
+        } else if (k === "#text") {
+          if (val[k] !== null && typeof val[k] === "object") throw new Error("#text must be a scalar.");
+          content = esc(val[k] === null ? "" : val[k]);
         } else {
-          innerArr.push(jsonToXml(k, val[k], indent + 1));
+          children.push(jsonToXml(k, val[k], indent + 1));
         }
-      }
-      inner = innerArr.join("");
-    } else if (Array.isArray(val)) {
-      if (val.length > 0) {
-        var outArr = [];
-        for (i = 0; i < val.length; i++) outArr.push(jsonToXml(key, val[i], indent));
-        return outArr.join("");
-      }
-      return "";
+      });
     } else {
-      inner = esc(val);
+      content = esc(val === null ? "" : val);
     }
-
-    if (inner.indexOf("\n") === -1 && inner.length < 70 && !/<[A-Za-z_]/.test(inner)) {
-      return pad + "<" + tag + attrs + ">" + inner + "</" + tag + ">\n";
-    } else {
-      return pad + "<" + tag + attrs + ">\n" + inner + pad + "</" + tag + ">\n";
+    var opening = pad + "<" + tag + attrs + ">";
+    if (!children.length) return opening + content + "</" + tag + ">\n";
+    if (content) {
+      // XML-to-JSON groups child names, so exact mixed-content ordering
+      // cannot be inferred. Put the explicit #text before its children.
+      return opening + content + "\n" + children.join("") + pad + "</" + tag + ">\n";
     }
+    return opening + "\n" + children.join("") + pad + "</" + tag + ">\n";
   }
 
   els.j2x.addEventListener("click", function () {
     var text = els.jsonIn.value.trim();
     if (!text) { msg(els.msg2, "Paste some JSON first.", "err"); return; }
     try {
+      if (text.length > 2 * 1024 * 1024) throw new Error("JSON is too large (2 MB maximum).");
       var data = JSON.parse(text);
-      var rootKey = (data !== null && typeof data === "object" && !Array.isArray(data)) ? Object.keys(data)[0] : "root";
       var xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
       if (Array.isArray(data)) {
-        for (var i = 0; i < data.length; i++) xml += jsonToXml("item", data[i], 0);
-      } else if (typeof data === "object" && data !== null) {
-        if (Object.keys(data).length !== 1) {
-          xml += jsonToXml(rootKey, data, 0);
+        xml += jsonToXml("root", { item: data }, 0);
+      } else if (data !== null && typeof data === "object") {
+        var keys = Object.keys(data);
+        if (keys.length === 1 && !Array.isArray(data[keys[0]]) && keys[0].charAt(0) !== "@" && keys[0] !== "#text") {
+          xml += jsonToXml(keys[0], data[keys[0]], 0);
         } else {
-          xml += jsonToXml(rootKey, data[rootKey], 0);
+          xml += jsonToXml("root", data, 0);
         }
       } else {
         xml += jsonToXml("value", data, 0);
       }
+      // Ensure exactly one root and valid names, namespaces and characters.
+      parseXml(xml);
       els.j2xOut.value = xml;
       els.j2xWrap.classList.remove("hidden");
       msg(els.msg2, "Converted to XML.", "ok");
     } catch (e) {
-      msg(els.msg2, "Invalid JSON: " + e.message, "err");
+      els.j2xOut.value = "";
+      els.j2xWrap.classList.add("hidden");
+      msg(els.msg2, "Conversion failed: " + e.message, "err");
     }
   });
 

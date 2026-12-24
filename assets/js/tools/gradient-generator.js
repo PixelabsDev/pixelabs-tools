@@ -60,8 +60,7 @@
     els.angleWrap.style.display = els.mode.value === "linear" ? "" : "none";
     var c = css();
     els.preview.style.background = c;
-    if (els.mode.value === "mesh") els.preview.style.filter = "saturate(1.3)";
-    else els.preview.style.filter = "";
+    els.preview.style.filter = "";
     els.codeWrap.classList.remove("hidden");
     els.codeLabel.textContent = "CSS";
     els.code.value = "background: " + c + ";";
@@ -72,8 +71,7 @@
 
   els.addStop.addEventListener("click", function () {
     if (colors.length >= 6) { toast("Maximum 6 colors.", "err"); return; }
-    var r = Math.round(Math.random() * 360);
-    colors.push("hsl(" + r + ", 70%, 55%)");
+    colors.push("#" + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, "0"));
     renderStops();
     update();
   });
@@ -91,10 +89,10 @@
     }
   }
 
-  els.copyCss.addEventListener("click", function () { copy(els.code.value, "CSS"); });
+  els.copyCss.addEventListener("click", function () { update(); copy(els.code.value, "CSS"); });
 
   els.copyTw.addEventListener("click", function () {
-    var tw = "bg-[background:" + css().replace(/\s+/g, "_") + "]";
+    var tw = "[background:" + css().replace(/\s+/g, "_") + "]";
     els.codeLabel.textContent = "Tailwind (arbitrary value)";
     els.code.value = tw;
     copy(tw, "Tailwind class");
@@ -105,27 +103,37 @@
     canvas.width = 1200;
     canvas.height = 675;
     var g = canvas.getContext("2d");
+    var w = canvas.width, h = canvas.height;
     if (els.mode.value === "linear") {
-      var rad = (parseFloat(els.angle.value) - 90) * Math.PI / 180;
-      var x0 = 600 - Math.cos(rad) * 800, y0 = 337 - Math.sin(rad) * 800;
-      var x1 = 600 + Math.cos(rad) * 800, y1 = 337 + Math.sin(rad) * 800;
-      var grad = g.createLinearGradient(x0, y0, x1, y1);
+      var rad = parseFloat(els.angle.value) * Math.PI / 180;
+      var dx = Math.sin(rad), dy = -Math.cos(rad);
+      var extent = (Math.abs(dx) * w + Math.abs(dy) * h) / 2;
+      var grad = g.createLinearGradient(w / 2 - dx * extent, h / 2 - dy * extent,
+        w / 2 + dx * extent, h / 2 + dy * extent);
       colors.forEach(function (c, i) { grad.addColorStop(i / (colors.length - 1), c); });
       g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
     } else {
       g.fillStyle = "#0b0d14";
-      colors.forEach(function (c, i) {
-        var x = (20 + (60 / Math.max(1, colors.length - 1)) * i) / 100 * 1200;
-        var y = (30 + (i % 2) * 40) / 100 * 675;
-        var r = 520;
-        var grad = g.createRadialGradient(x, y, 0, x, y, r);
-        grad.addColorStop(0, c);
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = grad;
-        g.fillRect(0, 0, 1200, 675);
-      });
+      g.fillRect(0, 0, w, h);
+      // CSS paints the first gradient on top. Match its farthest-corner
+      // ellipse and 55% fade using a transformed circular canvas gradient.
+      for (var i = colors.length - 1; i >= 0; i--) {
+        var x = Math.round(20 + (60 / Math.max(1, colors.length - 1)) * i) / 100 * w;
+        var y = (30 + (i % 2) * 40) / 100 * h;
+        var rx = Math.max(x, w - x) * Math.SQRT2 * 0.55;
+        var ry = Math.max(y, h - y) * Math.SQRT2 * 0.55;
+        g.save();
+        g.translate(x, y);
+        g.scale(rx, ry);
+        var glow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        glow.addColorStop(0, colors[i]);
+        glow.addColorStop(1, colors[i] + "00");
+        g.fillStyle = glow;
+        g.fillRect(-x / rx, -y / ry, w / rx, h / ry);
+        g.restore();
+      }
     }
-    g.fillRect(0, 0, 1200, 675);
     canvas.toBlob(function (blob) {
       if (blob) downloadBlob(blob, "gradient.png");
     }, "image/png");

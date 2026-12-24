@@ -16,7 +16,7 @@
     free: true,
     ads: 0,
     features: ["image compression", "pdf merge", "qr codes"],
-    privacy: { filesUploaded: "never", tracking: "none" }
+    privacy: { localMode: true, optionalCloudMode: true }
   }, null, 2);
 
   document.querySelectorAll("[data-action]").forEach(function (btn) {
@@ -36,6 +36,7 @@
         if (action === "minify") els.output.textContent = JSON.stringify(parsed);
         if (action === "validate") els.output.textContent = JSON.stringify(parsed, null, 2);
       } catch (err) {
+        els.output.textContent = "Formatted JSON will appear here.";
         /* Extract line/column from the parser message for a helpful position */
         var pos = "";
         var m = String(err.message).match(/position (\d+)/);

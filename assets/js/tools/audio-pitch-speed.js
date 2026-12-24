@@ -11,6 +11,7 @@
     val: document.getElementById("val"),
     label: document.getElementById("slider-label"),
     preview: document.getElementById("preview-btn"),
+    stop: document.getElementById("stop-btn"),
     exportBtn: document.getElementById("export-btn"),
     msg: document.getElementById("msg")
   };
@@ -21,6 +22,17 @@
   var rawFile = null;
   var previewUrl = null;
   var previewAudio = null;
+  var previewGeneration = 0;
+  var speedValue = 1;
+  var pitchValue = 0;
+  var rendering = false;
+  function stopPreview() {
+    previewGeneration++;
+    if (previewAudio) { previewAudio.pause(); previewAudio = null; }
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    els.stop.disabled = true;
+  }
+  els.stop.addEventListener("click", function () { stopPreview(); showMsg("Preview stopped.", "info"); });
 
   makeDropzone({ el: els.dropzone, accept: "audio", onFiles: function (files) { load(files[0]); } });
   /* ---- Local / Cloud toggle ---- */
@@ -28,7 +40,12 @@
   var procNote = document.getElementById("proc-note");
   function isCloud() { return procEl && procEl.value === "cloud"; }
   function updateProcNote() {
+    var pitchOnly = els.mode.value === "pitch";
+    if (pitchOnly && isCloud()) procEl.value = "local";
+    if (procEl) procEl.disabled = pitchOnly || rendering;
+    els.exportBtn.textContent = isCloud() ? "Download as MP3" : "Download as WAV";
     if (!procNote) return;
+    if (pitchOnly) { procNote.textContent = "Pitch-only preserves duration and currently runs on your device. Cloud supports tape-style speed only."; return; }
     procNote.textContent = isCloud()
       ? "Cloud mode: the file is uploaded to our own processing server, processed, and deleted immediately — nothing is stored. If the server is busy, the tool falls back to local processing automatically."
       : "How it works (local): everything runs on your device — nothing ever leaves it. Works offline too.";
@@ -43,7 +60,8 @@
   }
 
   function load(file) {
-    if (!file) return;
+    if (!file || rendering) return;
+    stopPreview();
     fileName = baseName(file.name);
     rawFile = file;
     showMsg("Reading " + file.name + "…", "busy");
@@ -62,66 +80,169 @@
   }
 
   function factor() {
-    var n = parseInt(els.slider.value, 10);
-    return els.mode.value === "speed" ? (1 + n * 0.125) : Math.pow(2, n / 12);
+    return els.mode.value === "speed" ? speedValue : Math.pow(2, pitchValue / 12);
+  }
+
+  function updateValues() {
+    var pitch = els.mode.value === "pitch";
+    var min = pitch ? -12 : 0.25, max = pitch ? 12 : 2.5, step = pitch ? 1 : 0.01;
+    [els.slider, els.val].forEach(function (input) {
+      input.min = min; input.max = max; input.step = step;
+      input.value = pitch ? pitchValue : speedValue;
+    });
+    els.val.setAttribute("aria-label", pitch ? "Exact semitones" : "Exact speed multiplier");
+    updateLabel();
   }
 
   function updateLabel() {
-    var n = parseInt(els.slider.value, 10);
     if (els.mode.value === "speed") {
-      els.label.textContent = "Speed: " + factor().toFixed(2) + "\u00d7";
+      els.label.textContent = "Speed: " + factor().toFixed(2) + "×";
     } else {
-      els.label.textContent = "Pitch: " + (n > 0 ? "+" : "") + n + " semitone" + (Math.abs(n) === 1 ? "" : "s");
+      els.label.textContent = "Pitch: " + (pitchValue > 0 ? "+" : "") + pitchValue + " semitone" + (Math.abs(pitchValue) === 1 ? "" : "s");
     }
   }
+  function changeSetting(input, normalize) {
+    if (input.value === "" || !Number.isFinite(Number(input.value))) {
+      if (normalize) updateValues();
+      return;
+    }
+    var val = Math.max(Number(input.min), Math.min(Number(input.max), Number(input.value)));
+    if (els.mode.value === "speed") speedValue = Math.round(val * 100) / 100;
+    else pitchValue = Math.round(val);
+    els.slider.value = els.mode.value === "speed" ? speedValue : pitchValue;
+    if (input === els.slider || normalize) els.val.value = els.slider.value;
+    updateLabel(); stopPreview();
+  }
+  els.mode.addEventListener("change", function () { updateValues(); updateProcNote(); stopPreview(); });
+  els.slider.addEventListener("input", function () { changeSetting(els.slider, true); });
+  els.val.addEventListener("input", function () { changeSetting(els.val, false); });
+  els.val.addEventListener("change", function () { changeSetting(els.val, true); });
 
-  els.mode.addEventListener("change", updateLabel);
-  els.slider.addEventListener("input", updateLabel);
+  // Restore duration after tape-style resampling with overlap/add. Choose the
+  // adjacent segment with best normalized waveform match, using the same timing
+  // in every channel so stereo remains aligned.
+  async function stretchTo(input, length, cancelled) {
+    var rate = input.sampleRate;
+    var out = ctx.createBuffer(input.numberOfChannels, length, rate);
+    var ch = [], dest = [];
+    for (var c = 0; c < input.numberOfChannels; c++) {
+      ch.push(input.getChannelData(c)); dest.push(out.getChannelData(c));
+    }
+    var hop = Math.max(16, Math.round(rate * 0.020));
+    var search = Math.max(1, Math.round(rate * 0.007));
+    var sourceHop = hop * input.length / length;
+    var pos = 0, previous = 0;
+    function sample(data, idx) { return idx >= 0 && idx < data.length ? data[idx] : 0; }
+    for (var c0 = 0; c0 < ch.length; c0++) {
+      for (var i0 = 0; i0 < Math.min(2 * hop, length); i0++) dest[c0][i0] = sample(ch[c0], i0);
+    }
+    pos = hop;
+    var grains = 0;
+    while (pos < length) {
+      if (cancelled && cancelled()) throw new Error("Preview cancelled.");
+      if (++grains % 24 === 0) await new Promise(function (resolve) { setTimeout(resolve, 0); });
+      var target = Math.round(pos / hop * sourceHop);
+      var best = target, bestScore = -Infinity;
+      // Correlate the incoming overlap with the final half of the prior grain.
+      // Downsample the score computation, not the output audio.
+      var low = Math.max(0, target - search), high = Math.min(input.length - 1, target + search);
+      var stride = Math.max(1, Math.floor(rate / 10000));
+      for (var k = low; k <= high; k += stride) {
+        var dot = 0, aa = 0, bb = 0;
+        for (var j = 0; j < hop; j += stride * 3) {
+          for (var c1 = 0; c1 < ch.length; c1++) {
+            var a = sample(ch[c1], previous + hop + j), b = sample(ch[c1], k + j);
+            dot += a * b; aa += a * a; bb += b * b;
+          }
+        }
+        var score = aa && bb ? dot / Math.sqrt(aa * bb) : 0;
+        score -= 0.001 * Math.abs(k - target) / search;
+        if (score > bestScore) { bestScore = score; best = k; }
+      }
+      for (var c2 = 0; c2 < ch.length; c2++) {
+        for (var i = 0; i < Math.min(hop * 2, length - pos); i++) {
+          var v = sample(ch[c2], best + i);
+          if (i < hop) {
+            var mix = i / hop;
+            dest[c2][pos + i] = dest[c2][pos + i] * (1 - mix) + v * mix;
+          } else dest[c2][pos + i] = v;
+        }
+      }
+      previous = best;
+      pos += hop;
+    }
+    return out;
+  }
 
-  function render(cb) {
+  function render(cancelled) {
+    var original = buffer;
     var f = factor();
-    var newLen = Math.max(1, Math.floor(buffer.length / f));
-    var off = new OfflineAudioContext(buffer.numberOfChannels, newLen, buffer.sampleRate);
-    var src = off.createBufferSource();
-    src.buffer = buffer;
-    src.playbackRate.value = f;
-    src.connect(off.destination);
-    src.start(0);
-    off.startRendering().then(function (out) { cb(out); }).catch(function () {
-      showMsg("Rendering failed — try a different setting.", "err");
-    });
+    var pitchOnly = els.mode.value === "pitch";
+    if (f === 1) return Promise.resolve(original);
+    if (pitchOnly && original.duration > 180) return Promise.reject(new Error("Pitch-only is limited to three minutes per clip. Trim longer audio first."));
+    try {
+      var newLen = Math.max(1, Math.round(original.length / f));
+      var off = new OfflineAudioContext(original.numberOfChannels, newLen, original.sampleRate);
+      var src = off.createBufferSource();
+      src.buffer = original;
+      src.playbackRate.value = f;
+      src.connect(off.destination);
+      src.start(0);
+      return off.startRendering().then(function (out) {
+        if (cancelled && cancelled()) throw new Error("Preview cancelled.");
+        return pitchOnly ? stretchTo(out, original.length, cancelled) : out;
+      });
+    } catch (e) { return Promise.reject(e); }
+  }
+
+  function lock(active) {
+    rendering = active;
+    els.mode.disabled = els.slider.disabled = els.val.disabled = els.preview.disabled = els.exportBtn.disabled = active;
+    updateProcNote();
   }
 
   els.preview.addEventListener("click", function () {
-    if (!buffer) return;
-    var f = factor();
+    if (!buffer || rendering) return;
+    stopPreview();
+    var gen = previewGeneration;
+    els.stop.disabled = false;
+    lock(true);
     showMsg("Rendering preview…", "busy");
-    render(function (out) {
-      if (previewAudio) { previewAudio.pause(); }
-      if (previewUrl) { URL.revokeObjectURL(previewUrl); }
-      previewUrl = URL.createObjectURL(new Blob([encodeWav(out)], { type: "audio/wav" }));
+    render(function () { return gen !== previewGeneration; }).then(function (out) {
+      if (gen !== previewGeneration) return;
+      previewUrl = URL.createObjectURL(encodeWav(out));
       previewAudio = new Audio(previewUrl);
-      previewAudio.play().catch(function () {});
-      showMsg("Playing preview — new duration " + out.duration.toFixed(1) + "s (was " + buffer.duration.toFixed(1) + "s).", "ok");
-    });
+      previewAudio.onended = function () { stopPreview(); };
+      previewAudio.play().then(function () {
+        if (gen === previewGeneration) showMsg("Playing preview — new duration " + out.duration.toFixed(1) + "s (was " + buffer.duration.toFixed(1) + "s).", "ok");
+      }).catch(function () { stopPreview(); showMsg("Playback was blocked by the browser; you can download the result instead.", "err"); });
+    }).catch(function (e) {
+      if (gen === previewGeneration) { stopPreview(); showMsg(e.message || "Rendering failed.", "err"); }
+    }).finally(function () { lock(false); });
   });
 
-  els.exportBtn.addEventListener("click", function () {
-    if (!buffer) return;
-    if (isCloud() && rawFile) { cloudExport(); return; }
+  function localExport(cloudFallback) {
+    lock(true);
     showMsg("Rendering…", "busy");
-    render(function (out) {
-      try {
-        downloadBlob(encodeWav(out), fileName + "-changed.wav");
-        showMsg("Done! Downloaded as WAV — new duration " + out.duration.toFixed(1) + "s.", "ok");
-      } catch (e) {
-        showMsg("Export failed — try a different setting.", "err");
-      }
-    });
+    return render().then(function (out) {
+      downloadBlob(encodeWav(out), fileName + "-changed.wav");
+      showMsg((cloudFallback ? "Cloud processing failed. " : "") + "Done! Downloaded as WAV — new duration " + out.duration.toFixed(1) + "s.", "ok");
+    }).catch(function (e) {
+      showMsg(e.message || "Export failed — try a different setting.", "err");
+    }).finally(function () { lock(false); });
+  }
+
+  els.exportBtn.addEventListener("click", function () {
+    if (!buffer || rendering) return;
+    stopPreview();
+    if (isCloud() && rawFile && els.mode.value === "speed") { cloudExport(); return; }
+    localExport(false);
   });
 
   function cloudExport() {
     var f = factor();
+    lock(true);
+    var expectedSeconds = buffer.duration / f;
     var stop = null;
     CloudTools.post("/audio/speed", {
       file: rawFile, factor: f.toFixed(4), mode: els.mode.value
@@ -137,20 +258,15 @@
       if (stop) stop();
       var blob = new Blob([res.bytes], { type: "audio/mpeg" });
       downloadBlob(blob, fileName + "-changed.mp3");
-      showMsg("Done! Downloaded as MP3 (server processed, " + formatBytes(blob.size) + ").", "ok");
+      showMsg("Done! Downloaded as MP3 (server processed, about " + expectedSeconds.toFixed(1) + "s, " + formatBytes(blob.size) + ").", "ok");
+      lock(false);
     }).catch(function () {
       if (stop) stop();
-      showMsg("Cloud server unavailable — processing on your device instead. Your file never left it.", "info");
-      showMsg("Rendering locally…", "busy");
-      render(function (out) {
-        try {
-          downloadBlob(encodeWav(out), fileName + "-changed.wav");
-          showMsg("Done! Downloaded as WAV instead.", "ok");
-        } catch (e) { showMsg("Export failed.", "err"); }
-      });
+      localExport(true);
     });
   }
 
-  updateLabel();
+  updateValues();
+  updateProcNote();
 
 })();

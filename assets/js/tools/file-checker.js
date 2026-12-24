@@ -59,7 +59,7 @@
       var u8 = new Uint8Array(ab);
       var head = u8.subarray(0, 64);
       var headHex = toHex(head);
-      var longHex = toHex(u8.subarray(0, Math.min(400, u8.length)));
+      var longHex = toHex(u8);
 
       var match = null;
       for (var i = 0; i < SIGS.length; i++) {
@@ -68,7 +68,7 @@
         if (longHex.length >= (off + 1) * 2 && longHex.substr(off * 2, s[3].length) === s[3]) {
           /* RIFF-family disambiguation */
           if (s[5]) {
-            if (longHex.indexOf(toHex(strToU8(s[5]))) === -1) continue;
+            if (toHex(u8.subarray(8, 12)) !== toHex(strToU8(s[5]).subarray(0, 4))) continue;
           }
           match = s;
           break;
@@ -76,21 +76,23 @@
       }
 
       /* text heuristics */
-      var isText = true;
-      for (var t = 0; t < head.length; t++) {
-        var c = head[t];
-        if (c === 9 || c === 10 || c === 13 || (c >= 32 && c < 127)) continue;
-        isText = false;
-        break;
-      }
+      var isText = false;
+      try {
+        // Streaming mode allows a valid multibyte character cut by the sample.
+        var decoded = new TextDecoder("utf-8", { fatal: true }).decode(u8, { stream: u8.length < file.size });
+        isText = decoded.length > 0 && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(decoded);
+      } catch (err) { /* binary or invalid UTF-8 */ }
       if (!match && isText && head.length) {
         match = ["plain text (UTF-8/ASCII)", "txt", "text/plain", "", 0];
       }
       if (!match) match = ["Unknown / unrecognised format", "", "application/octet-stream", "", 0];
 
-      var ext = (file.name.split(".").pop() || "").toLowerCase();
+      var ext = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
       var extOk = !ext || !match[1] || ext === match[1] ||
         (match[1] === "zip" && ["docx", "xlsx", "pptx", "apk", "jar", "epub", "zip", "ipa"].indexOf(ext) > -1) ||
+        (match[1] === "jpg" && ext === "jpeg") ||
+        (match[1] === "tiff" && ext === "tif") ||
+        (match[1] === "webm" && ext === "mkv") ||
         (match[1] === "gz" && ["gz", "tgz"].indexOf(ext) > -1) ||
         (match[1] === "mp4" && ["mp4", "m4a", "m4v"].indexOf(ext) > -1);
 
@@ -99,8 +101,8 @@
       html += '<p style="margin:0 0 6px; font-size:1.15rem">Real format: <b style="color:var(--accent)">' + escapeHtml(match[0]) + '</b></p>';
       if (match[1]) html += '<p style="margin:0">Suggested extension: <b>.' + match[1] + '</b>' + (match[2] ? ' · <span style="color:var(--text-2); font-size:.85rem">' + match[2] + "</span>" : "") + "</p>";
       if (ext && !extOk) {
-        html += '<div class="msg err" style="display:block; margin-top:12px">Mismatch! The file extension <b>.' + escapeHtml(ext) + "</b> does not match its real content (<b>." + match[1] + "</b>). Rename it to <b>" + escapeHtml(baseName(file.name)) + "." + match[1] + "</b> and it should open correctly.</div>";
-      } else if (ext) {
+        html += '<div class="msg err" style="display:block; margin-top:12px">Mismatch! The file extension <b>.' + escapeHtml(ext) + "</b> does not match its real content (<b>." + match[1] + "</b>). A different extension may be appropriate: <b>" + escapeHtml(baseName(file.name)) + "." + match[1] + "</b>.</div>";
+      } else if (ext && match[1]) {
         html += '<div class="msg ok" style="display:block; margin-top:12px">The extension <b>.' + escapeHtml(ext) + "</b> matches the real content.</div>";
       }
       els.verdict.innerHTML = html;
