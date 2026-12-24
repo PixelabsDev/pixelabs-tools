@@ -37,7 +37,11 @@
     button.addEventListener("click", function () { selected = button.dataset.filter; render(); });
   });
   input.addEventListener("input", render);
-  reset.addEventListener("click", function () { input.value = ""; selected = "all"; render(); input.focus(); });
+  reset.addEventListener("click", function () {
+    input.value = ""; selected = "all"; render();
+    if (filters.length) filters[0].parentElement.scrollLeft = 0;
+    input.focus();
+  });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && document.activeElement === input && input.value) {
       input.value = ""; render(); return;
