@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Audio Speed &amp; Pitch Changer — Free, No Login | PixelAbs Tools</title>
-  <meta name="description" content="Speed up or slow down a song, or make a voice higher or lower — like a tape player. 100% in your browser.">
+  <meta name="description" content="Adjust tape-style speed or change pitch while preserving duration. Local processing, with optional Cloud speed export.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tools.pixelabs.in/tools/audio-pitch-speed.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PixelAbs Tools">
   <meta property="og:title" content="Audio Speed &amp; Pitch Changer — Free, No Login | PixelAbs Tools">
-  <meta property="og:description" content="Speed up or slow down a song, or make a voice higher or lower — like a tape player. 100% in your browser.">
+  <meta property="og:description" content="Adjust tape-style speed or change pitch while preserving duration. Local processing, with optional Cloud speed export.">
   <meta property="og:url" content="https://tools.pixelabs.in/tools/audio-pitch-speed.html">
   <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Audio Speed &amp; Pitch Changer — Free, No Login | PixelAbs Tools">
-  <meta name="twitter:description" content="Speed up or slow down a song, or make a voice higher or lower — like a tape player. 100% in your browser.">
+  <meta name="twitter:description" content="Adjust tape-style speed or change pitch while preserving duration. Local processing, with optional Cloud speed export.">
   <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#f6f2ea">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -31,7 +31,7 @@
               "@type": "WebApplication",
               "name": "Audio Speed & Pitch",
               "url": "https://tools.pixelabs.in/tools/audio-pitch-speed.html",
-              "description": "Speed up or slow down a song, or make a voice higher or lower — like a tape player. 100% in your browser.",
+              "description": "Adjust tape-style speed or change pitch while preserving duration. Local processing, with optional Cloud speed export.",
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "Any",
               "browserRequirements": "Requires JavaScript. Runs locally in a modern web browser.",
@@ -112,14 +112,14 @@
         </nav>
         <div class="workspace-meta"><span class="workspace-kicker">Utility workspace</span><span class="workspace-mode"><span aria-hidden="true"></span>Local / cloud options</span></div>
         <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span> Audio Speed &amp; Pitch Changer</h1>
-        <p class="desc">Speed up or slow down a song, or make a voice higher or lower — like a tape player. 100% in your browser.</p>
+        <p class="desc">Adjust tape-style speed or change pitch while preserving duration. Local processing, with optional Cloud speed export.</p>
       </div>
 
       <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-labelledby="dz-title">
         <input type="file" id="file-input" accept="audio/*" class="hidden">
         <span class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg></span>
         <div class="dz-title" id="dz-title">Drop an audio file here, <b>browse</b>, or paste</div>
-        <div class="dz-sub">MP3 · WAV · OGG · M4A — never uploaded</div>
+        <div class="dz-sub">MP3 · WAV · OGG · M4A — local or optional cloud processing</div>
       </div>
 
       <section class="panel hidden" id="editor-panel">
@@ -137,17 +137,19 @@
             <label class="field" for="mode">Mode</label>
             <select id="mode">
               <option value="speed">Change speed (tape style)</option>
-              <option value="pitch">Change pitch (tape style)</option>
+              <option value="pitch">Change pitch (preserve duration)</option>
             </select>
           </div>
         </div>
         <div class="option">
-          <label class="field" id="slider-label" for="slider">Speed: <b id="val">1.00×</b></label>
-          <input type="range" id="slider" class="w-full" min="-12" max="12" step="1" value="0">
+          <label class="field" id="slider-label" for="slider">Speed (×)</label>
+          <input type="range" id="slider" class="w-full" min="0.25" max="2.5" step="0.01" value="1">
+          <input type="number" id="val" min="0.25" max="2.5" step="0.01" value="1" aria-label="Exact speed multiplier">
         </div>
-        <p class="muted note-xs mt-sm">Tape style works exactly like an old cassette player: faster = higher voice, slower = deeper voice. Output duration adjusts automatically.</p>
+        <p class="muted note-xs mt-sm">Speed uses tape-style resampling: faster means shorter and higher. Pitch-only changes pitch in semitones while preserving duration; it is currently available in Local mode only, for clips up to 3 minutes.</p>
         <div class="btn-row">
           <button class="btn btn-secondary" id="preview-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Preview result</span></button>
+          <button class="btn btn-secondary" id="stop-btn" disabled>Stop preview</button>
           <button class="btn btn-primary" id="export-btn">Download as WAV</button>
         </div>
         <div class="msg" id="msg" aria-live="polite" aria-atomic="true"></div>

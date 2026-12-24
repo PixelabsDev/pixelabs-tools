@@ -209,10 +209,9 @@
     if (buffer) draw();
   });
 
-  function syncInputs() {
+  function syncInputs(preserveFields) {
     var a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b);
-    els.start.value = a.toFixed(2);
-    els.end.value = b.toFixed(2);
+    if (!preserveFields) { els.start.value = a.toFixed(2); els.end.value = b.toFixed(2); }
     if (els.selInfo) {
       els.selInfo.textContent = "Selected: " + fmtTime(a) + " → " + fmtTime(b) +
         "  (" + (b - a).toFixed(1) + "s kept of " + fmtTime(buffer.duration) + ")";
@@ -313,19 +312,26 @@
   els.wave.addEventListener("pointercancel", function () { drag = null; draw(); });
 
   /* inputs sync */
+  function readSelection(preserveFields) {
+    if (!buffer) return;
+    if (els.start.value === "" || els.end.value === "") {
+      if (preserveFields) { els.selInfo.textContent = "Enter both start and end times."; return; }
+    }
+    var min = Math.min(MIN_SEL, buffer.duration);
+    var a = Math.max(0, Math.min(buffer.duration - min, Number(els.start.value) || 0));
+    var b = Math.min(buffer.duration, Math.max(a + min, Number(els.end.value) || 0));
+    sel.a = a; sel.b = b;
+    draw(); syncInputs(preserveFields);
+  }
   [els.start, els.end].forEach(function (inp) {
-    inp.addEventListener("change", function () {
-      if (!buffer) return;
-      var a = Math.max(0, Math.min(buffer.duration, parseFloat(els.start.value) || 0));
-      var b = Math.max(0, Math.min(buffer.duration, parseFloat(els.end.value) || 0));
-      sel.a = a; sel.b = Math.max(a + MIN_SEL, b);
-      draw();
-      syncInputs();
-    });
+    inp.addEventListener("input", function () { readSelection(true); });
+    inp.addEventListener("change", function () { readSelection(false); });
   });
+
 
   els.play.addEventListener("click", function () {
     if (!buffer) return;
+    readSelection(false);
     stopPlay();
     var a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b);
     var src = ctx.createBufferSource();
@@ -346,6 +352,7 @@
 
   els.cut.addEventListener("click", function () {
     if (!buffer) return;
+    readSelection(false);
     var a = Math.min(sel.a, sel.b), b = Math.max(sel.a, sel.b);
     if (b - a < 0.05) { showMsg("Selection too short.", "err"); return; }
     if (isCloud() && rawFile) { cloudCut(a, b); return; }
@@ -373,7 +380,7 @@
       showMsg("Done! Trimmed clip downloaded as MP3 (" + (b - a).toFixed(1) + "s, " + formatBytes(blob.size) + ").", "ok");
     }).catch(function () {
       if (stop) stop();
-      showMsg("Cloud server unavailable — processing on your device instead. Your file never left it.", "info");
+      showMsg("Cloud processing did not complete. Processing on your device instead.", "info");
       localCut(a, b);
     });
   }

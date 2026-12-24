@@ -64,7 +64,7 @@
   function updateProcNote() {
     if (!els.procNote) return;
     els.procNote.textContent = isCloud()
-      ? "Cloud mode: your PDF is uploaded to our own processing server, rendered with Ghostscript, and deleted immediately — nothing is stored. If the server is unavailable, the tool falls back to local rendering automatically."
+      ? "Cloud mode: your PDF is uploaded to our own processing server, rendered with Ghostscript, and may use temporary files during processing. If the server is unavailable, the tool falls back to local rendering automatically."
       : "How it works (local): every page is rendered to an image inside your browser — nothing ever leaves your device. Works offline too.";
   }
   if (els.proc) els.proc.addEventListener("change", updateProcNote);

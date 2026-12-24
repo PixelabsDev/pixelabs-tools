@@ -65,3 +65,16 @@ test('missing PapaParse reports the missing library', () => {
   window.eval(source);
   expect(window.missingLib).toHaveBeenCalledWith('PapaParse (run build.sh)');
 });
+
+test('uses all object keys as CSV columns, not just the first row', () => {
+  document.getElementById('json-in').value = '[{"a":1,"b":2},{"a":3,"c":4}]';
+  document.getElementById('to-csv-btn').click();
+  expect(document.getElementById('csv-out').value.replace(/\r/g,'')).toBe('a,b,c\n1,2,\n3,,4');
+});
+
+test('reports malformed rows instead of presenting partial conversion as success', () => {
+  document.getElementById('csv-in').value = 'name,age\nAda,23\nJane,29,extra';
+  document.getElementById('to-json-btn').click();
+  expect(document.getElementById('json-out').value).toBe('');
+  expect(document.getElementById('msg1').textContent).toMatch(/Could not parse this CSV/);
+});

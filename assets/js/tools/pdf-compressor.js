@@ -118,8 +118,8 @@
       });
       var imgBytes = new Uint8Array(await blob.arrayBuffer());
       var img = await out.embedJpg(imgBytes);
-      var p2 = out.addPage([canvas.width, canvas.height]);
-      p2.drawImage(img, { x: 0, y: 0, width: canvas.width, height: canvas.height });
+      var p2 = out.addPage([base.width, base.height]);
+      p2.drawImage(img, { x: 0, y: 0, width: base.width, height: base.height });
       canvas.width = 0;
       canvas.height = 0;
       try { page.cleanup(); } catch (e) {}
@@ -289,7 +289,7 @@
               });
             }).catch(function (err) {
               if (stopProc) { stopProc(); stopProc = null; }
-              showMsg(cloudFallbackReason(err, f) + " Nothing was stored.", "info");
+              showMsg(cloudFallbackReason(err, f) + " Earlier uploads may have reached the server.", "info");
               return tryCompress(f, level, function () {
                 done++;
                 var pctDone = Math.min(100, Math.round((done / totalPages) * 100));
@@ -433,7 +433,7 @@
   function updateNote() {
     if (!noteEl) return;
     if (modeSel.value === "cloud") {
-      noteEl.textContent = "Cloud mode: your file is uploaded to our own processing server, processed with Ghostscript, and deleted immediately — nothing is stored or logged. If the server is unavailable, the tool falls back to local processing automatically.";
+      noteEl.textContent = "Cloud mode: your file is uploaded to our own processing server, processed with Ghostscript, and may use temporary files during processing. If the server is unavailable, the tool falls back to local processing automatically.";
     } else {
       noteEl.textContent = "How it works (local): pages are re-rendered as optimized images inside a rebuilt PDF — all on your device, nothing ever leaves it. Scanned/photo PDFs shrink the most; if a PDF is already well-optimized the tool keeps your original.";
     }

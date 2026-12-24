@@ -66,3 +66,32 @@ describe('XML parser', () => {
     expect(document.getElementById('msg2').textContent).toBe('Converted to XML.');
   });
 });
+
+describe('JSON to XML output', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<textarea id="xml-in"></textarea><button id="x2j-btn"></button><textarea id="x2j-out"></textarea><div id="x2j-wrap"></div><button id="copy-x2j-btn"></button><button id="dl-x2j-btn"></button><div id="msg1"></div><textarea id="json-in"></textarea><button id="j2x-btn"></button><textarea id="j2x-out"></textarea><div id="j2x-wrap"></div><button id="copy-j2x-btn"></button><button id="dl-j2x-btn"></button><div id="msg2"></div>';
+    eval(xmlJsonJs);
+  });
+  function convert(value) {
+    document.getElementById('json-in').value = JSON.stringify(value);
+    document.getElementById('j2x-btn').click();
+    return document.getElementById('j2x-out').value;
+  }
+  test('uses #text as element text, not a child named _text', () => {
+    expect(convert({root:{'@id':'test','#text':'A & B'}})).toContain('<root id="test">A &amp; B</root>');
+  });
+  test('wraps top-level arrays in a single valid root', () => {
+    const doc = new DOMParser().parseFromString(convert([1,2]), 'application/xml');
+    expect(doc.documentElement.tagName).toBe('root');
+    expect([...doc.querySelectorAll('item')].map(el => el.textContent)).toEqual(['1','2']);
+  });
+  test('supports namespaced names and keeps namespace attributes', () => {
+    const xml = convert({'a:root':{'@xmlns:a':'urn:test','a:value':'hello'}});
+    const doc = new DOMParser().parseFromString(xml,'application/xml');
+    expect(doc.documentElement.namespaceURI).toBe('urn:test');
+  });
+  test('refuses an invalid XML name rather than changing the key', () => {
+    expect(convert({'not a name':'x'})).toBe('');
+    expect(document.getElementById('msg2').textContent).toContain('Invalid XML element or attribute name');
+  });
+});

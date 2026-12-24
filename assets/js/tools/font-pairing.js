@@ -50,16 +50,16 @@
     if (families.indexOf(p.h) === -1) families.push(p.h);
     if (families.indexOf(p.b) === -1) families.push(p.b);
     var css = "https://fonts.googleapis.com/css2?" +
-      families.map(function (f) {
+      families.sort().map(function (f) {
         return "family=" + f.replace(/ /g, "+") + ":wght@" + (f === p.h ? p.hw : p.bw);
       }).join("&") + "&display=swap";
 
     els.code.value =
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
       '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '<link rel="stylesheet" href="' + css + '">\n\n' +
+      '<link rel="stylesheet" href="' + css.replace(/&/g, "&amp;") + '">\n\n' +
       '<style>\n' +
-      "  h1, h2, h3 { font-family: '" + p.h + "', " + p.bs + "; font-weight: " + p.hw + "; }\n" +
+      "  h1, h2, h3 { font-family: '" + p.h + "', " + p.hs + "; font-weight: " + p.hw + "; }\n" +
       "  body { font-family: '" + p.b + "', " + p.bs + "; }\n" +
       "</style>";
   }

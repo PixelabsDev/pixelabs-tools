@@ -44,13 +44,22 @@
   var procEl = document.getElementById("proc");
   var procNote = document.getElementById("proc-note");
   function isCloud() { return procEl && procEl.value === "cloud"; }
+  function cloudSupported() {
+    return ["fit", "a4", "letter"].includes(els.pageSize.value) && Number(els.margin.value) === 0;
+  }
+
   function updateProcNote() {
     if (!procNote) return;
+    if (isCloud() && !cloudSupported()) {
+      procNote.textContent = "These settings require Local processing: Cloud supports Fit to image, A4 portrait or US Letter with no margin. Your selected page size and margin are preserved; no files will be uploaded.";
+      return;
+    }
     procNote.textContent = isCloud()
-      ? "Cloud mode: the file is uploaded to our own processing server, processed, and deleted immediately — nothing is stored. If the server is busy, the tool falls back to local processing automatically."
+      ? "Cloud mode (no margin, Fit to image, A4 portrait or US Letter): the file is uploaded to our own processing server, processed, and may use temporary files during processing. If the server is busy, the tool falls back to local processing automatically."
       : "How it works (local): everything runs on your device — nothing ever leaves it. Works offline too.";
   }
   if (procEl) procEl.addEventListener("change", updateProcNote);
+  [els.pageSize, els.margin].forEach(function (el) { el.addEventListener("change", updateProcNote); });
   updateProcNote();
 
 
@@ -93,14 +102,15 @@
 
   els.createBtn.addEventListener("click", async function () {
     if (!files.length) return;
-    if (isCloud()) { cloudCreate(); return; }
+    if (isCloud() && cloudSupported()) { cloudCreate(); return; }
+    if (isCloud()) updateProcNote();
     localCreate();
   });
 
   function cloudCreate() {
     els.createBtn.disabled = true;
     var pageSize = els.pageSize.value;
-    var serverPageSize = pageSize === "letter" ? "letter" : (pageSize === "fit" ? "fit" : "a4");
+    var serverPageSize = pageSize;
     var stop = CloudTools.trackProcessing(showMsg, files.length + " images");
     CloudTools.post("/pdf/from-images", {
       files: files.map(function (f) { return f.file; }),
@@ -110,12 +120,11 @@
       stop();
       var blob = new Blob([res.bytes], { type: "application/pdf" });
       downloadBlob(blob, "images.pdf");
-      showMsg("Done! PDF created on the server (" + formatBytes(blob.size) + ", " + files.length + " pages)." +
-        (pageSize === "a4l" ? " Note: cloud mode uses A4 portrait." : ""), "ok");
+      showMsg("Done! PDF created on the server (" + formatBytes(blob.size) + ", " + files.length + " pages).", "ok");
       els.createBtn.disabled = false;
     }).catch(function () {
       stop();
-      showMsg("Cloud server unavailable — building the PDF on your device instead. Your files never left it.", "info");
+      showMsg("Cloud server unavailable — building the PDF on your device instead. The earlier uploads may have reached the server.", "info");
       localCreate();
     });
   }

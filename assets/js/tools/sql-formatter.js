@@ -142,7 +142,13 @@
       }
       if (tok.v === "(") {
         if (needIndent) { out += contentIndent(); needIndent = false; }
-        else { trimOut(); out += " "; }
+        else {
+          trimOut();
+          var prev = tokens[i - 1];
+          var call = prev && (prev.t === "word" || prev.t === "quoted") &&
+            (KEYWORDS.indexOf(prev.v.toUpperCase()) === -1 || ["SUM", "COUNT", "AVG", "MIN", "MAX", "COALESCE", "NULLIF", "CAST"].indexOf(prev.v.toUpperCase()) !== -1);
+          if (!call) out += " ";
+        }
         depth++;
         parenBroke.push(false);
         out += "(";

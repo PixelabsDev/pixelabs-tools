@@ -52,6 +52,7 @@
       if (r.ok) { return r.json().then(function (j) { done(); return j; }); }
       return r.json().catch(function () { return {}; }).then(function (j) {
         done();
+        if (r.status === 410) throw new Error("the moderation service has been discontinued and is currently unavailable");
         if (r.status === 503) throw new Error("the model is still loading");
         throw new Error((j && (j.detail || j.error)) || ("server error " + r.status));
       });
@@ -69,7 +70,8 @@
   };
 
   function render(res) {
-    var score = typeof res.score === "number" ? res.score : 0;
+    if (!res || typeof res.score !== "number" || !Number.isFinite(res.score) || res.score < 0 || res.score > 1) throw new Error("Invalid response from moderation service");
+    var score = res.score;
     var pct = Math.round(score * 100);
     var zone = score >= 0.9 ? "high" : (score >= 0.5 ? "mid" : "low");
     var cls = score >= 0.9 ? "bad" : (score >= 0.5 ? "warn" : "good");
@@ -100,22 +102,24 @@
     busy = true;
     els.runBtn.disabled = true;
     els.clearBtn.disabled = true;
+    els.input.disabled = true;
     els.panel.classList.add("hidden");
     showMsg("Checking…", "info");
 
     moderate(text, function (s) {
       showMsg(s < 8
         ? "Checking… " + s + "s"
-        : "Checking… " + s + "s — the free host sleeps when idle, so the first check of the day can take up to a minute.", "info");
+        : "Checking… " + s + "s — the server is taking longer than usual.", "info");
     }).then(function (res) {
       showMsg("", "");
       render(res);
     }).catch(function (err) {
-      showMsg("Could not check that text: " + (err.message || err) + ". Nothing was stored.", "err");
+      showMsg("Could not check that text: " + (err.message || err) + ". Please try again later.", "err");
     }).then(function () {
       busy = false;
       els.runBtn.disabled = false;
       els.clearBtn.disabled = false;
+      els.input.disabled = false;
     });
   }
 
@@ -131,10 +135,12 @@
   });
   els.input.addEventListener("input", function () {
     if (els.msg.className.indexOf("err") !== -1) showMsg("", "");
+    els.panel.classList.add("hidden");
   });
 
   document.querySelectorAll("[data-sample]").forEach(function (b) {
     b.addEventListener("click", function () {
+      if (busy) return;
       els.input.value = b.getAttribute("data-sample");
       els.panel.classList.add("hidden");
       showMsg("", "");

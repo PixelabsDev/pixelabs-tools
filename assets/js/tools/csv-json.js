@@ -54,7 +54,9 @@
     if (!text) { msg(els.msg1, "Paste some CSV (or drop a .csv file) first.", "err"); return; }
     try {
       var res = Papa.parse(text, { header: true, skipEmptyLines: true, dynamicTyping: true });
-      if (res.errors.length && !res.data.length) {
+      if (res.errors.length) {
+        els.jsonOut.value = "";
+        els.jsonOutWrap.classList.add("hidden");
         msg(els.msg1, "Could not parse this CSV: " + res.errors[0].message, "err");
         return;
       }
@@ -78,12 +80,32 @@
     try {
       var data = JSON.parse(text);
       if (!Array.isArray(data)) data = [data];
-      var csv = Papa.unparse(data);
+      if (!data.length) throw new Error("No records to convert.");
+      var records = data.every(function (row) { return row !== null && typeof row === "object" && !Array.isArray(row); });
+      var csv;
+      if (records) {
+        var fields = Array.from(new Set(data.flatMap(function (row) { return Object.keys(row); })));
+        if (!fields.length) throw new Error("No columns to convert.");
+        var rows = data.map(function (row) {
+          return fields.map(function (field) {
+            if (!Object.prototype.hasOwnProperty.call(row, field)) return "";
+            var value = row[field];
+            return value !== null && typeof value === "object" ? JSON.stringify(value) : value;
+          });
+        });
+        csv = Papa.unparse({ fields: fields, data: rows });
+      } else if (data.every(Array.isArray)) {
+        csv = Papa.unparse(data.map(function (row) { return row.map(function (value) { return value !== null && typeof value === "object" ? JSON.stringify(value) : value; }); }));
+      } else {
+        throw new Error("Use an array of records or an array of rows.");
+      }
       els.csvOut.value = csv;
       els.csvOutWrap.classList.remove("hidden");
       msg(els.msg2, "Converted " + data.length + " record(s) to CSV.", "ok");
     } catch (e) {
-      msg(els.msg2, "Invalid JSON: " + e.message, "err");
+      els.csvOut.value = "";
+      els.csvOutWrap.classList.add("hidden");
+      msg(els.msg2, (e instanceof SyntaxError ? "Invalid JSON: " : "Conversion failed: ") + e.message, "err");
     }
   });
 

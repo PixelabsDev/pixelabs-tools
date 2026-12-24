@@ -66,11 +66,11 @@
     els.start.textContent = state.running ? "Pause" : "Start";
   }
 
-  function nextPhase() {
-    beep();
+  function nextPhase(completed) {
+    if (completed) beep();
     if (state.mode === "work") {
-      state.completed++;
-      state.mode = (state.completed % 4 === 0) ? "long" : "break";
+      if (completed) state.completed++;
+      state.mode = (completed && state.completed % 4 === 0) ? "long" : "break";
     } else {
       state.mode = "work";
     }
@@ -81,7 +81,7 @@
   function tick() {
     state.remaining--;
     if (state.remaining <= 0) {
-      nextPhase();
+      nextPhase(true);
       return;
     }
     render();
@@ -110,7 +110,7 @@
   els.skip.addEventListener("click", function () {
     clearInterval(state.timer);
     state.running = false;
-    nextPhase();
+    nextPhase(false);
   });
 
   [els.work, els.brk, els.lbrk].forEach(function (el) {

@@ -73,7 +73,7 @@
       }
       if (t.indexOf("--data-raw=") === 0) { req.data = t.slice(11); i++; continue; }
       if (t.indexOf("--data=") === 0) { req.data = t.slice(7); i++; continue; }
-      if (t === "--json") { req.json = true; i++; continue; }
+      if (t === "--json") { req.json = true; req.data = tokens[++i]; req.headers.push("Content-Type: application/json", "Accept: application/json"); i++; continue; }
       if (t === "-u" || t === "--user") { req.user = tokens[++i]; i++; continue; }
       if (t === "-b" || t === "--cookie") { req.cookies = tokens[++i]; i++; continue; }
       if (t === "-I" || t === "--head") { req.head = true; i++; continue; }
@@ -94,7 +94,7 @@
       req.url = t;
       i++;
     }
-    if (!req.method) req.method = req.data ? "POST" : (req.head ? "HEAD" : "GET");
+    if (!req.method) req.method = req.data !== null || req.form.length ? "POST" : (req.head ? "HEAD" : "GET");
     if (!/^[A-Za-z][A-Za-z0-9!#$%&'*+.^_`|~-]*$/.test(req.method)) {
       throw new Error("Invalid HTTP method.");
     }
@@ -127,12 +127,13 @@
   /* ---- generators ---- */
   function genFetch(req) {
     var h = parseHeaders(req.headers);
+    if (req.user) h.Authorization = "Basic " + btoa(req.user);
     var lines = [];
     var opts = [];
     opts.push("  method: " + JSON.stringify(req.method));
     if (Object.keys(h).length) opts.push("  headers: " + jsVal(h, "  "));
-    if (req.user) h["Authorization"] = "Basic " + btoa(req.user);
-    if (req.data !== null) {
+    if (req.form.length) opts.push("  body: new URLSearchParams(" + jsVal(formToObj(req.form), "  ") + ")");
+    else if (req.data !== null) {
       var json = tryParseJson(req.data);
       if (req.json && json !== undefined) {
         opts.push("  body: JSON.stringify(" + jsVal(json, "  ") + ")");
@@ -168,21 +169,22 @@
 
   function genAxios(req) {
     var h = parseHeaders(req.headers);
-    var lines = ["axios({", "  url: " + JSON.stringify(req.url) + ",", "  method: " + JSON.stringify(req.method)];
-    if (Object.keys(h).length) lines.push("  headers: " + jsVal(h, "  "));
-    if (req.data !== null) {
+    var opts = ["  url: " + JSON.stringify(req.url), "  method: " + JSON.stringify(req.method)];
+    if (req.user) h.Authorization = "Basic " + btoa(req.user);
+    if (Object.keys(h).length) opts.push("  headers: " + jsVal(h, "  "));
+    if (req.form.length) opts.push("  data: " + jsVal(formToObj(req.form), "  "));
+    else if (req.data !== null) {
       var json = tryParseJson(req.data);
-      if (json !== undefined && !req.form.length) lines.push("  data: " + jsVal(json, "  "));
-      else if (req.form.length) lines.push("  data: " + jsVal(formToObj(req.form), "  "));
-      else lines.push("  data: " + jsVal(req.data, "  "));
+      opts.push("  data: " + jsVal(json === undefined ? req.data : json, "  "));
     }
-    lines.push("}).then(function (res) { console.log(res.data); })");
-    lines.push("  .catch(function (err) { console.error(err); })");
-    return lines.join(",\n").replace(",\n.then", "\n.then");
+    return ["axios({", opts.join(",\n"), "})",
+      "  .then(function (res) { console.log(res.data); })",
+      "  .catch(function (err) { console.error(err); });"].join("\n");
   }
 
   function genPython(req) {
     var h = parseHeaders(req.headers);
+    if (req.user) h.Authorization = "Basic " + btoa(req.user);
     var lines = ["import requests", "", "url = " + JSON.stringify(req.url)];
     if (Object.keys(h).length) {
       lines.push("headers = " + pyDict(h));
@@ -191,7 +193,7 @@
     if (req.form.length) {
       lines.push("data = " + pyDict(formToObj(req.form)));
     } else if (json !== undefined) {
-      lines.push("json_payload = " + pyDict(json));
+      lines.push("json_payload = " + pyVal(json));
     } else if (req.data !== null) {
       lines.push("data = " + JSON.stringify(req.data));
     }
@@ -208,7 +210,10 @@
   }
 
   function pyVal(v) {
-    if (v === null || v === true || v === false) return String(v);
+    if (v === null) return "None";
+    if (v === true) return "True";
+    if (v === false) return "False";
+    if (Array.isArray(v)) return "[" + v.map(pyVal).join(", ") + "]";
     if (typeof v === "number") return String(v);
     if (typeof v === "object") return pyDict(v);
     return JSON.stringify(v);

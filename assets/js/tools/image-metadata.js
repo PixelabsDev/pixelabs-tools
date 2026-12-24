@@ -6,6 +6,7 @@
   if (typeof exifr === "undefined") { missingLib("exifr"); return; }
 
   var state = { file: null, bytes: null, ext: "" };
+  var revision = 0;
 
   var els = {
     dropzone: document.getElementById("dropzone"),
@@ -29,13 +30,19 @@
       toast("That file is not an image.", "err");
       return;
     }
+    var current = ++revision;
+    state.bytes = null;
+    els.removeBtn.disabled = true;
+    els.note.textContent = "";
     state.file = file;
     state.ext = (file.name.split(".").pop() || "").toLowerCase();
     showMsg("Reading metadata…", "busy");
     els.out.innerHTML = "";
+    if (els.preview.src.startsWith("blob:")) URL.revokeObjectURL(els.preview.src);
     els.preview.src = URL.createObjectURL(file);
 
     readFileAsArrayBuffer(file).then(function (ab) {
+      if (current !== revision) return null;
       state.bytes = new Uint8Array(ab);
 
       /* exifr cannot read WebP containers directly, but a WebP EXIF chunk
@@ -44,7 +51,7 @@
       if (detect(state.bytes) === "webp") {
         var eb = webpExifChunk(state.bytes);
         if (eb) toParse = eb;
-        else { render({}); return null; }
+        else { render({}, current); return null; }
       }
       return exifr.parse(toParse, {
         tiff: true, exif: true, gps: true, ifd0: true,
@@ -52,9 +59,9 @@
         reviveValues: true, translateValues: true
       });
     }).then(function (meta) {
-      if (meta !== null) render(meta || {});
+      if (meta !== null && current === revision) render(meta || {}, current);
     }).catch(function () {
-      render({});
+      if (current === revision) render({}, current);
     });
 
     els.editor.classList.remove("hidden");
@@ -102,7 +109,8 @@
     return '<h3 class="meta-section-title">' + iconSvg + '<span>' + title + '</span></h3>' + html;
   }
 
-  function render(meta) {
+  function render(meta, current) {
+    if (current !== revision) return;
     var used = {};
     var html = "";
 
@@ -117,6 +125,7 @@
     img.src = els.preview.src;
 
     function finish() {
+      if (current !== revision) return;
       var info = [
         ["File name", state.file.name],
         ["File size", formatBytes(state.file.size)],
@@ -164,20 +173,21 @@
       });
       if (other.length) html += section(ICONS.list, "Other tags (" + other.length + ")", other.join(""));
 
-      if (!lat && !cam.length && !dates.length && !other.length) {
-        html += '<p class="msg ok">No metadata found — this file is already clean. ✓</p>';
-        els.removeBtn.disabled = true;
-        els.note.textContent = "";
-      } else {
-        els.removeBtn.disabled = false;
-        els.note.textContent = "";
+      var kind = detect(state.bytes);
+      var stripped = kind === "jpeg" ? stripJpeg(state.bytes)
+        : kind === "png" ? stripPng(state.bytes) : kind === "webp" ? stripWebp(state.bytes) : null;
+      var removable = stripped && stripped.length < state.bytes.length;
+      if (!(typeof lat === "number" && typeof lon === "number") && !cam.length && !dates.length && !other.length) {
+        html += removable
+          ? '<p class="msg info">Additional metadata or comments can be removed from this image.</p>'
+          : '<p class="msg info">No readable EXIF / GPS / XMP tags found.</p>';
       }
-
+      els.removeBtn.disabled = !removable;
+      els.note.textContent = kind === "jpeg" ? "Removing EXIF orientation may change how a rotated JPEG is displayed." : "";
       els.out.innerHTML = html;
       showMsg("", "");
 
       /* removal support */
-      var kind = detect(state.bytes);
       if (!kind) {
         els.removeBtn.disabled = true;
         els.note.textContent = "This image format cannot be cleaned locally (byte-level stripping supports JPG, PNG and WEBP). Convert it to JPG with our Image Converter first.";
@@ -231,6 +241,7 @@
       if (i + 4 > b.length) return null;
       var len = (b[i + 2] << 8) | b[i + 3];
       if (len < 2) return null;
+      if (i + 2 + len > b.length) return null;
       var seg = b.subarray(i, i + 2 + len);
       if (m === 0xDA) { /* start of scan: copy this + all entropy data verbatim */
         chunks.push(seg);
@@ -239,14 +250,14 @@
       }
       var keep = true;
       if (m === 0xFE) keep = false;                         /* COM (comments) */
-      else if (m >= 0xE0 && m <= 0xEF) keep = (m === 0xE0); /* APPn: keep only JFIF APP0 */
+      else if (m >= 0xE0 && m <= 0xEF) keep = (m === 0xE0 && len === 16) || m === 0xEE; /* Basic JFIF and Adobe color transform */
       if (keep) chunks.push(seg);
       i += 2 + len;
     }
     return concat(chunks);
   }
 
-  /* PNG: keep only critical chunks (IHDR, PLTE, IDAT, IEND) */
+  /* PNG: retain critical chunks and chunks necessary to preserve appearance. */
   function stripPng(b) {
     var chunks = [b.subarray(0, 8)];
     var i = 8;
@@ -255,12 +266,12 @@
       var c0 = b[i + 4], c1 = b[i + 5], c2 = b[i + 6], c3 = b[i + 7];
       var type = String.fromCharCode(c0, c1, c2, c3);
       var total = 12 + len;
-      if (i + total > b.length) break;
-      if (c0 >= 65 && c0 <= 90) chunks.push(b.subarray(i, i + total)); /* uppercase = critical */
+      if (i + total > b.length) return null;
+      if ((c0 >= 65 && c0 <= 90) || ["tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "acTL", "fcTL", "fdAT", "sBIT"].includes(type)) chunks.push(b.subarray(i, i + total));
       i += total;
-      if (type === "IEND") break;
+      if (type === "IEND") return concat(chunks);
     }
-    return concat(chunks);
+    return null;
   }
 
   /* WebP: drop EXIF / XMP / ICCP chunks, fix RIFF size */
@@ -271,12 +282,13 @@
       var fcc = String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
       var len = (b[i + 4] | (b[i + 5] << 8) | (b[i + 6] << 16) | (b[i + 7] << 24)) >>> 0;
       var padded = len + (len & 1);
-      if (i + 8 + len > b.length) break;
+      if (i + 8 + padded > b.length) return null;
       if (fcc === "VP8X") {
         var vp8x = new Uint8Array(b.subarray(i, i + 8 + padded));
-        vp8x[8] &= ~(0x20 | 0x08 | 0x04); /* unset ICCP, EXIF, XMP flags */
+        if (len < 10) return null;
+        vp8x[8] &= ~(0x08 | 0x04); /* unset EXIF and XMP flags */
         chunks.push(vp8x);
-      } else if (fcc !== "EXIF" && fcc !== "XMP " && fcc !== "ICCP") {
+      } else if (fcc !== "EXIF" && fcc !== "XMP ") {
         chunks.push(b.subarray(i, i + 8 + padded));
       }
       i += 8 + padded;
@@ -315,7 +327,7 @@
           els.note.textContent = "Note: a few tags (" + Object.keys(m).slice(0, 5).join(", ") + ") could not be removed automatically — converting the file to JPG first usually clears them.";
         }
       })
-      .catch(function () { els.note.textContent = "Verified: the downloaded copy contains no EXIF / GPS / XMP metadata. ✓"; });
+      .catch(function () { els.note.textContent = "Metadata removal completed, but the parser could not independently verify this format."; });
   });
 
 })();

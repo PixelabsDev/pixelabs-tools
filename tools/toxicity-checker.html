@@ -86,7 +86,7 @@
       <div class="header-actions">
         <span class="privacy-pill warn" title="This tool sends text to our moderation endpoint to score it; nothing is stored.">
           <span class="dot" aria-hidden="true"></span>
-          <span class="label">Scored on our server</span>
+          <span class="label">Server-only checker</span>
         </span>
         <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -117,15 +117,16 @@
 
       <section class="panel">
         <div class="tc-notice">
-          <b>This tool is different.</b> Every other tool here runs entirely on your device. Checking toxicity needs a 64&nbsp;MB
+          <b>This tool is different.</b> Many tools here run entirely on your device; some also offer optional Cloud processing. Checking toxicity needs a 64&nbsp;MB
           language model, which cannot run on every phone — so this one sends the text you paste to our own server, where the
-          model runs. It is not stored or logged, and it is discarded as soon as the score comes back.
+          model runs when the service is available. The original moderation service is currently discontinued; text checking is unavailable.
         </div>
 
         <label class="field" for="tc-input">Text to check</label>
         <textarea id="tc-input" class="tc-input" rows="6" maxlength="5000"
           placeholder="Paste a comment, a message, a caption…"></textarea>
 
+        <p class="msg info msg-block" role="status">Current status: the original moderation service was discontinued. The checker may report that it cannot score text until a replacement service is connected.</p>
         <div class="btn-row">
           <button class="btn btn-primary" id="run-btn">Check text</button>
           <button class="btn btn-secondary btn-sm" id="clear-btn">Clear</button>
@@ -182,7 +183,7 @@
       <div class="footer-slim">
         <div class="footer-brand">
           <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
-          <p class="footer-tagline">The text you paste here is sent to our server to be scored — never stored.</p>
+          <p class="footer-tagline">This server-only checker is currently unavailable. When available, it sends text for scoring.</p>
         </div>
         <nav class="links" aria-label="Footer navigation">
           <a href="../index.html">All tools</a>

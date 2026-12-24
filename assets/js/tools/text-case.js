@@ -12,9 +12,9 @@
   };
 
   function words(text) {
-    return text.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    return text.replace(/([\p{Ll}\p{N}])([\p{Lu}])/gu, "$1 $2")
       .replace(/[_\-]+/g, " ")
-      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .replace(/[^\p{L}\p{M}\p{N}\s\u200c\u200d]/gu, " ")
       .trim().split(/\s+/).filter(Boolean);
   }
 

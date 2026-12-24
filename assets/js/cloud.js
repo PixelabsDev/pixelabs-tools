@@ -2,7 +2,7 @@
    PixelAbs Tools — shared cloud (server-side) processing helper.
    Loaded by tools that offer a Local / Cloud toggle. The server
    (our own self-hosted server, behind Cloudflare) processes
-   files and deletes them right after — nothing is stored.
+   files; some operations create temporary files during processing.
    ============================================================ */
 "use strict";
 
@@ -51,6 +51,7 @@ window.CloudTools = (function () {
       };
       xhr.onerror = function () { reject(new Error("network error")); };
       xhr.ontimeout = function () { reject(new Error("timeout")); };
+      xhr.onabort = function () { reject(new Error("upload cancelled")); };
       xhr.send(fd);
     });
   }
@@ -84,8 +85,14 @@ window.CloudTools = (function () {
       var blob = new Blob([bytes], { type: mimeType || "image/jpeg" });
       var url = URL.createObjectURL(blob);
       var img = new Image();
-      img.onload = function () { resolve({ blob: blob, w: img.naturalWidth, h: img.naturalHeight }); };
-      img.onerror = function () { resolve({ blob: blob, w: 0, h: 0 }); };
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve({ blob: blob, w: img.naturalWidth, h: img.naturalHeight });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        resolve({ blob: blob, w: 0, h: 0 });
+      };
       img.src = url;
     });
   }
