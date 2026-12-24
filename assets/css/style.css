@@ -2563,25 +2563,27 @@ html.dark .badge.down {
 }
 html.dark {
   color-scheme: dark;
-  --bg: #101813;
-  --surface: #18251e;
-  --surface-glass: #18251e;
-  --surface-2: #223228;
-  --border: #344b3c;
-  --border-strong: #61796a;
-  --text: #edf6eb;
-  --text-2: #bacabd;
-  --accent: #9be8c5;
-  --accent-hover: #c9f78c;
-  --accent-2: #8dd5ad;
-  --accent-soft: #254135;
-  --btn-primary-bg: #a1e3bc;
-  --btn-primary-text: #10261f;
-  --success: #9ce5b7;
+  --bg: #111216;
+  --surface: #1b1c22;
+  --surface-glass: #1b1c22;
+  --surface-2: #252630;
+  --border: #343640;
+  --border-strong: #747683;
+  --text: #f0f0f4;
+  --text-2: #b4b6c2;
+  --accent: #b8b5f7;
+  --accent-hover: #d9d7ff;
+  --accent-2: #a8a5e9;
+  --accent-soft: #30304b;
+  --btn-primary-bg: #c1bdfb;
+  --btn-primary-text: #181722;
+  --success: #8fd7af;
   --shadow: 0 2px 8px #00000025;
   --shadow-lg: 0 14px 36px #00000055;
   --glow: 0 3px 14px #00000025;
   --glow-strong: 0 5px 18px #00000035;
+  --studio-ink: #1b1c25;
+  --studio-lime: #c1bdfb;
 }
 html { scroll-padding-top: 94px; }
 body { background: var(--bg); font-feature-settings: "cv11", "ss01"; }
@@ -2719,12 +2721,12 @@ html.dark .site-nav a[aria-current="page"], html.dark .site-nav a:hover {
 [data-category="developer"] { --category-bg: #ece4f2; --category-ink: #69468c; }
 [data-category="design"] { --category-bg: #f8e0dc; --category-ink: #9a4942; }
 [data-category="productivity"] { --category-bg: #eaeccf; --category-ink: #5d651d; }
-html.dark [data-category="image-pdf"] { --category-bg: #284a39; --category-ink: #b6eccc; }
-html.dark [data-category="audio-video"] { --category-bg: #4d3926; --category-ink: #f4d5a1; }
-html.dark [data-category="text-data"] { --category-bg: #243f4b; --category-ink: #b1ddea; }
-html.dark [data-category="developer"] { --category-bg: #3b314c; --category-ink: #d8c7f1; }
-html.dark [data-category="design"] { --category-bg: #493331; --category-ink: #f6c6bb; }
-html.dark [data-category="productivity"] { --category-bg: #3b4528; --category-ink: #e3eeb0; }
+/* Neutral dark icon surfaces with a single restrained accent.
+   Semantic success and error colors remain separate from brand colors. */
+html.dark [data-category] {
+  --category-bg: #2c2e38;
+  --category-ink: #c6c3f6;
+}
 .studio-empty { text-align: center; padding: 36px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius); background: var(--surface); }
 .studio-empty p { margin: 7px 0 18px; color: var(--text-2); }
 @media (max-width: 1100px) { .directory { grid-template-columns: 195px minmax(0,1fr); gap: 24px; } .tool-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
@@ -2821,4 +2823,36 @@ input:focus,select:focus,textarea:focus { outline: 2px solid var(--accent); outl
   .studio-hero-art { display: none; }
   .category-filters { gap: 6px; }
   .category-filters button { padding: 8px 10px; font-size: .78rem; }
+}
+
+
+/* Night studio — charcoal, slate and soft lavender; light mode is unchanged. */
+html.dark .studio-hero {
+  border: 1px solid #3b3d49;
+  color: #f4f4f7;
+}
+html.dark .studio-eyebrow,
+html.dark .studio-hero-copy p { color: #b9bbc9; }
+html.dark .studio-cta { color: #181722; }
+html.dark .studio-cta:hover { background: #d8d5ff; color: #181722; }
+html.dark .studio-quiet, html.dark .studio-quiet:hover { color: #d4d4e3; }
+html.dark .studio-hero a:focus-visible { outline-color: #d8d5ff; }
+html.dark .studio-art-grid {
+  background-image: linear-gradient(#a6a8d51a 1px, transparent 1px),
+                    linear-gradient(90deg, #a6a8d51a 1px, transparent 1px);
+}
+html.dark .studio-art-label, html.dark .studio-art-caption { color: #aeb1c3; }
+html.dark .art-tile { border-color: #686b85; box-shadow: 0 10px 24px #0004; }
+html.dark .art-image { background: #34354c; color: #d1ceff; }
+html.dark .art-doc { background: #343742; color: #dbe0f4; }
+html.dark .art-code { background: #2e3648; color: #c5d6f9; }
+html.dark .art-audio { background: #3d354a; color: #e0c9f5; }
+html.dark .footer-mark { background: #30304b; color: #d2ceff; }
+
+@media (prefers-contrast: more) {
+  html.dark {
+    --border: #858795;
+    --border-strong: #b8bac6;
+    --text-2: #e1e2ea;
+  }
 }
