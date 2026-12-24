@@ -348,7 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
      its own wording — leave those alone. */
   document.querySelectorAll(".privacy-pill .label").forEach(function (el) {
     if (el.closest && el.closest(".privacy-pill.warn")) return;
-    el.textContent = "100% Client-Side Engine Active";
+    el.textContent = "Local first";
   });
 
   /* Terms & Privacy links in the slim footer (tool pages). Path-aware
@@ -545,52 +545,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-/* ---------- Scroll reveal (elements pop in from below) ----------
-   Progressive enhancement: the .reveal class only ever gets added by
-   this script, so with JS off every element stays fully visible.
-   An element pops when it ENTERS the viewport and re-arms when it has
-   fully LEFT it, so it pops again on every later visit too. */
-(function () {
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !("IntersectionObserver" in window)) return;
 
-  var targets = document.querySelectorAll(
-    ".section-title, .tool-card, .panel, .dropzone, .footer-grid, .footer-slim"
-  );
-  if (!targets.length) return;
-
-  targets.forEach(function (el) { el.classList.add("reveal"); });
-
-  /* stagger siblings inside a grid so cards arrive in a wave */
-  document.querySelectorAll(".tool-grid").forEach(function (grid) {
-    grid.querySelectorAll(".tool-card").forEach(function (card, i) {
-      card.style.setProperty("--rd", Math.min(i, 9) * 55 + "ms");
-    });
-  });
-
-  var ioFired = false;
-  var io = new IntersectionObserver(function (entries) {
-    ioFired = true;
-    entries.forEach(function (e) {
-      if (e.isIntersecting) {
-        e.target.classList.add("in");
-      } else {
-        /* fully out of view — re-arm so it pops again next time */
-        e.target.classList.remove("in");
-      }
-    });
-  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.05 });
-
-  targets.forEach(function (el) { io.observe(el); });
-
-  /* safety net — if the observer never fires at all (broken browser),
-     show everything rather than leaving the page invisible. It only
-     ever runs when the observer is dead: a working observer reveals
-     elements exactly when the user scrolls to them, never early. */
-  setTimeout(function () {
-    if (!ioFired) targets.forEach(function (el) { el.classList.add("in"); });
-  }, 2500);
-})();
 
 /* Global keyboard accessibility for dropzones */
 document.addEventListener("DOMContentLoaded", function() {

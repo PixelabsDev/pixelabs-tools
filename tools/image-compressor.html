@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Image Compressor — Exact KB Target | PixelAbs Tools</title>
-  <meta name="description" content="Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — 100% in your browser. No uploads, no login, no ads.">
+  <meta name="description" content="Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — Local or optional cloud processing. No login or ads.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tools.pixelabs.in/tools/image-compressor.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PixelAbs Tools">
   <meta property="og:title" content="Image Compressor — Exact KB Target | PixelAbs Tools">
-  <meta property="og:description" content="Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — 100% in your browser. No uploads, no login, no ads.">
+  <meta property="og:description" content="Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — Local or optional cloud processing. No login or ads.">
   <meta property="og:url" content="https://tools.pixelabs.in/tools/image-compressor.html">
   <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Image Compressor — Exact KB Target | PixelAbs Tools">
-  <meta name="twitter:description" content="Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — 100% in your browser. No uploads, no login, no ads.">
+  <meta name="twitter:description" content="Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — Local or optional cloud processing. No login or ads.">
   <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
-  <meta name="theme-color" content="#6366f1">
+  <meta name="theme-color" content="#10261f">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
   <link rel="manifest" href="../manifest.json">
@@ -31,7 +31,7 @@
               "@type": "WebApplication",
               "name": "Image Compressor",
               "url": "https://tools.pixelabs.in/tools/image-compressor.html",
-              "description": "Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — 100% in your browser. No uploads, no login, no ads.",
+              "description": "Compress JPG, PNG and WEBP images to an exact target file size (like under 50 KB) — Local or optional cloud processing. No login or ads.",
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "Any",
               "browserRequirements": "Requires JavaScript. Runs locally in a modern web browser.",
@@ -68,8 +68,9 @@
   }
   </script>
 </head>
-<body>
+<body class="workspace-page">
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="../index.html">
@@ -83,9 +84,9 @@
         <a href="../privacy.html">Privacy</a>
       </nav>
       <div class="header-actions">
-        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+        <span class="privacy-pill" title="Local is the default. Selecting Cloud uploads your file for processing.">
           <span class="dot" aria-hidden="true"></span>
-          <span class="label">100% local processing</span>
+          <span class="label">Local first</span>
         </span>
         <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -97,7 +98,7 @@
     </div>
   </header>
 
-  <main class="tool-page">
+  <main class="tool-page" id="main-content">
     <div class="container">
 
       <div class="tool-head">
@@ -109,6 +110,7 @@
           <span class="crumb-sep" aria-hidden="true">/</span>
           <span class="crumb-current" aria-current="page">Image Compressor</span>
         </nav>
+        <div class="workspace-meta"><span class="workspace-kicker">Utility workspace</span><span class="workspace-mode"><span aria-hidden="true"></span>Local / cloud options</span></div>
         <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span> Image Compressor</h1>
         <p class="desc">Drop your images and pick an exact target size — the smart algorithm automatically finds the best quality that fits under your limit. Perfect for government forms, exam applications and email attachments.</p>
       </div>
@@ -190,7 +192,7 @@
       <div class="footer-slim">
         <div class="footer-brand">
           <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
-          <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
+          <p class="footer-tagline">Local mode keeps files on your device; Cloud mode uploads files to process them.</p>
         </div>
         <nav class="links" aria-label="Footer navigation">
           <a href="../index.html">All tools</a>

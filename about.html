@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="About Us | PixelAbs Tools">
   <meta name="twitter:description" content="About PixelAbs Tools — free, open-source, privacy-first browser utilities owned by PixelAbs. No sign-up, no ads, no uploads.">
   <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
-  <meta name="theme-color" content="#6366f1">
+  <meta name="theme-color" content="#10261f">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
   <link rel="manifest" href="manifest.json">
@@ -59,8 +59,9 @@
   }
   </script>
 </head>
-<body>
+<body class="information-page">
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="index.html">
@@ -74,9 +75,9 @@
         <a href="privacy.html">Privacy</a>
       </nav>
       <div class="header-actions">
-        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+        <span class="privacy-pill" title="Local processing is the default; some tools offer optional cloud processing.">
           <span class="dot" aria-hidden="true"></span>
-          <span class="label">100% local processing</span>
+          <span class="label">Local first</span>
         </span>
         <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -88,7 +89,7 @@
     </div>
   </header>
 
-  <main class="tool-page">
+  <main class="tool-page" id="main-content">
     <div class="container">
 
       <div class="tool-head">
