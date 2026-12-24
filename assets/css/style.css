@@ -2795,7 +2795,8 @@ input:focus,select:focus,textarea:focus { outline: 2px solid var(--accent); outl
 .progress-bar { background: var(--accent); }
 .prose-panel { max-width: 900px; }
 .site-footer { background: var(--surface); padding-block: 32px 20px; margin-top: 36px; }
-.footer-mark { background: var(--studio-ink); color: var(--studio-lime); box-shadow: none; }
+.footer-mark, html.dark .footer-mark { background: url("../../favicon.svg") center / contain no-repeat; border-radius: 5px; box-shadow: none; }
+.footer-mark svg { display: none; }
 .footer-col .footer-heading { color: var(--text); letter-spacing: .07em; }
 .footer-grid { gap: 26px; }
 .footer-bottom { margin-top: 22px; }
@@ -2847,7 +2848,6 @@ html.dark .art-image { background: #34354c; color: #d1ceff; }
 html.dark .art-doc { background: #343742; color: #dbe0f4; }
 html.dark .art-code { background: #2e3648; color: #c5d6f9; }
 html.dark .art-audio { background: #3d354a; color: #e0c9f5; }
-html.dark .footer-mark { background: #30304b; color: #d2ceff; }
 
 @media (prefers-contrast: more) {
   html.dark {
