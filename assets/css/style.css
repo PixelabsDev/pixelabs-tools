@@ -2865,3 +2865,10 @@ html.dark .art-audio { background: #3d354a; color: #e0c9f5; }
     --text-2: #e1e2ea;
   }
 }
+
+/* Keep an unavailable tool discoverable without implying it works. */
+.tool-status-label {
+  display: inline-block; vertical-align: middle; padding: .15em .45em; margin-left: .25em;
+  font-size: .68em; font-weight: 600; color: var(--text-2);
+  border: 1px solid currentColor; border-radius: .35em;
+}

@@ -19,7 +19,8 @@
     previewPanel: document.getElementById("preview-panel"),
     preview: document.getElementById("preview"),
     summary: document.getElementById("summary"),
-    downloadBtn: document.getElementById("download-btn")
+    downloadBtn: document.getElementById("download-btn"),
+    msg: document.getElementById("msg")
   };
 
   makeDropzone({
@@ -38,21 +39,24 @@
       ? "Cloud mode: the file is uploaded to our own processing server, processed, and may use temporary files during processing. If the server is busy, the tool falls back to local processing automatically."
       : "How it works (local): everything runs on your device — nothing ever leaves it. Works offline too.";
   }
-  if (procEl) procEl.addEventListener("change", updateProcNote);
+  if (procEl) procEl.addEventListener("change", function () { updateProcNote(); settingsChanged(); });
   updateProcNote();
 
 
   function load(file) {
     if (busy || !file) return;
-    if (!/^image\//.test(file.type)) { toast("That file is not an image.", "err"); return; }
+    invalidateResult();
+    state.img = null;
+    state.file = null;
+    els.applyBtn.disabled = true;
     var version = ++loadVersion;
+    if (!/^image\//.test(file.type)) { els.editor.classList.remove("hidden"); showStatus("That file is not an image.", "err"); return; }
     var img = new Image();
     var url = URL.createObjectURL(file);
     img.onload = function () {
       URL.revokeObjectURL(url);
       if (version !== loadVersion) return;
-      state.blob = null;
-      if (els.preview.src.startsWith("blob:")) URL.revokeObjectURL(els.preview.src);
+      invalidateResult();
       state.file = file;
       state.img = img;
       state.name = file.name;
@@ -63,24 +67,59 @@
       els.h.value = state.h;
       els.preset.value = "";
       els.editor.classList.remove("hidden");
+      els.applyBtn.disabled = false;
+      showStatus("");
       els.previewPanel.classList.add("hidden");
       els.editor.scrollIntoView({ behavior: "smooth", block: "start" });
     };
-    img.onerror = function () { URL.revokeObjectURL(url); if (version === loadVersion) toast("Could not read that image.", "err"); };
+    img.onerror = function () { URL.revokeObjectURL(url); if (version === loadVersion) { els.editor.classList.remove("hidden"); showStatus("Could not read that image.", "err"); } };
     img.src = url;
   }
 
+  function showStatus(text, kind) {
+    els.msg.textContent = text || "";
+    els.msg.className = text ? "msg " + (kind || "info") : "msg";
+  }
+
+  function invalidateResult() {
+    state.blob = null;
+    state.ext = "";
+    state.outputWidth = state.outputHeight = 0;
+    if (els.preview.src.startsWith("blob:")) URL.revokeObjectURL(els.preview.src);
+    els.preview.removeAttribute("src");
+    els.summary.textContent = "";
+    els.downloadBtn.disabled = true;
+    els.previewPanel.classList.add("hidden");
+  }
+
+  function dimensions() {
+    var w = Number(els.w.value), h = Number(els.h.value);
+    if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1 || w > 12000 || h > 12000) return null;
+    return { w: w, h: h };
+  }
+
+  function settingsChanged() {
+    invalidateResult();
+    if (state.img && !dimensions()) showStatus("Enter valid whole-number width and height (1–12000 px).", "err");
+    else showStatus("");
+  }
+
   /* Aspect lock */
-  var syncing = false;
   els.w.addEventListener("input", function () {
-    if (!els.lock.checked || syncing) return;
-    var w = parseInt(els.w.value, 10);
-    if (w > 0) { syncing = true; els.h.value = Math.max(1, Math.round(w / state.ratio)); syncing = false; }
+    var w = Number(els.w.value);
+    if (els.lock.checked && Number.isInteger(w) && w > 0 && state.img) {
+      els.h.value = Math.max(1, Math.round(w / state.ratio));
+    }
+    els.preset.value = "";
+    settingsChanged();
   });
   els.h.addEventListener("input", function () {
-    if (!els.lock.checked || syncing) return;
-    var h = parseInt(els.h.value, 10);
-    if (h > 0) { syncing = true; els.w.value = Math.max(1, Math.round(h * state.ratio)); syncing = false; }
+    var h = Number(els.h.value);
+    if (els.lock.checked && Number.isInteger(h) && h > 0 && state.img) {
+      els.w.value = Math.max(1, Math.round(h * state.ratio));
+    }
+    els.preset.value = "";
+    settingsChanged();
   });
 
   els.preset.addEventListener("change", function () {
@@ -88,29 +127,31 @@
     var parts = els.preset.value.split("x");
     els.w.value = parts[0];
     els.h.value = parts[1];
+    settingsChanged();
   });
+  els.format.addEventListener("change", settingsChanged);
 
   els.applyBtn.addEventListener("click", function () {
     if (!state.img || busy) return;
-    var w = parseInt(els.w.value, 10);
-    var h = parseInt(els.h.value, 10);
-    if (!w || !h || w < 1 || h < 1 || w > 12000 || h > 12000) {
-      toast("Enter a valid width and height (1–12000 px).", "err");
+    invalidateResult();
+    var size = dimensions();
+    if (!size) {
+      showStatus("Enter valid whole-number width and height (1–12000 px).", "err");
       return;
     }
 
     var mime = els.format.value ? "image/" + els.format.value :
       (/^image\/(png|jpeg|webp)$/.test(state.file.type) ? state.file.type : "image/jpeg");
     busy = true;
-    els.applyBtn.disabled = true;
-    els.downloadBtn.disabled = true;
-    if (isCloud() && state.file) cloudResize(w, h, mime);
-    else localResize(w, h, mime);
+    [els.w, els.h, els.preset, els.lock, els.format, procEl, els.applyBtn].forEach(function (el) { el.disabled = true; });
+    showStatus("Resizing…", "busy");
+    if (isCloud() && state.file) cloudResize(size.w, size.h, mime);
+    else localResize(size.w, size.h, mime);
   });
 
   function finishBusy() {
     busy = false;
-    els.applyBtn.disabled = false;
+    [els.w, els.h, els.preset, els.lock, els.format, procEl, els.applyBtn].forEach(function (el) { el.disabled = false; });
     els.downloadBtn.disabled = !state.blob;
   }
 
@@ -124,6 +165,7 @@
     els.summary.innerHTML = stat(w + " × " + h, "New size") + stat(state.w + " × " + state.h, "Original") + stat(formatBytes(blob.size), "File size");
     els.previewPanel.classList.remove("hidden");
     els.previewPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    showStatus("Image resized. Ready to download.", "ok");
   }
 
   function localResize(w, h, mime) {
@@ -142,12 +184,12 @@
     ctx.drawImage(state.img, 0, 0, w, h);
 
     canvas.toBlob(function (blob) {
-      if (!blob) { toast("Export failed — try a different format.", "err"); finishBusy(); return; }
+      if (!blob || blob.type !== mime) { showStatus("Export failed or the selected format is unsupported in this browser. Try another format.", "err"); finishBusy(); return; }
       showResult(blob, w, h);
       finishBusy();
     }, mime, 0.92);
     } catch (err) {
-      toast("Could not resize image: " + (err.message || err), "err");
+      showStatus("Could not resize image: " + (err.message || err), "err");
       finishBusy();
     }
   }
@@ -162,6 +204,7 @@
       stop();
       showStatus("");
       var blob = new Blob([res.bytes], { type: (res.type || mime).split(";")[0] });
+      if (blob.type !== mime) throw new Error("Unexpected server image format");
       return CloudTools.toBlob(res.bytes, blob.type).then(function (image) {
         if (!image.w || !image.h || image.w !== w || image.h !== h) throw new Error("Unexpected server image");
         showResult(blob, w, h);
@@ -174,16 +217,11 @@
       localResize(w, h, mime);
     });
 
-    function showStatus(t) {
-      var el = document.getElementById("msg");
-      if (!el) return;
-      if (t) { el.textContent = t; el.className = "msg busy"; }
-      else { el.textContent = ""; el.className = "msg"; }
-    }
+
   }
 
   els.downloadBtn.addEventListener("click", function () {
-    if (state.blob) downloadBlob(state.blob, baseName(state.name) + "-" + state.outputWidth + "x" + state.outputHeight + "." + state.ext);
+    if (!busy && state.blob && !els.downloadBtn.disabled) downloadBlob(state.blob, baseName(state.name) + "-" + state.outputWidth + "x" + state.outputHeight + "." + state.ext);
   });
 
   function stat(v, k) {

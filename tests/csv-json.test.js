@@ -78,3 +78,34 @@ test('reports malformed rows instead of presenting partial conversion as success
   expect(document.getElementById('json-out').value).toBe('');
   expect(document.getElementById('msg1').textContent).toMatch(/Could not parse this CSV/);
 });
+
+test('preserves leading-zero identifiers and precision-losing numbers as strings', () => {
+  document.getElementById('csv-in').value = 'id,zip,safe,big,precise,decimal,flag,underflow\n007,0012,42,9007199254740993,0.1234567890123456789,0.125,true,1e-999';
+  document.getElementById('to-json-btn').click();
+  expect(JSON.parse(document.getElementById('json-out').value)).toEqual([{
+    id: '007', zip: '0012', safe: 42, big: '9007199254740993',
+    precise: '0.1234567890123456789', decimal: 0.125, flag: true, underflow: '1e-999'
+  }]);
+});
+
+test('clears stale results after an empty retry in either direction', () => {
+  const csv = document.getElementById('csv-in'), json = document.getElementById('json-in');
+  csv.value = 'name,age\nAda,30';
+  document.getElementById('to-json-btn').click();
+  csv.value = '';
+  document.getElementById('to-json-btn').click();
+  expect(document.getElementById('json-out').value).toBe('');
+  expect(document.getElementById('json-out-wrap').classList.contains('hidden')).toBe(true);
+  json.value = '[{"name":"Ada"}]';
+  document.getElementById('to-csv-btn').click();
+  json.value = '';
+  document.getElementById('to-csv-btn').click();
+  expect(document.getElementById('csv-out').value).toBe('');
+  expect(document.getElementById('csv-out-wrap').classList.contains('hidden')).toBe(true);
+});
+
+test('retains whitespace in CSV field values rather than trimming the final value', () => {
+  document.getElementById('csv-in').value = 'id,code\n1, 012 ';
+  document.getElementById('to-json-btn').click();
+  expect(JSON.parse(document.getElementById('json-out').value)).toEqual([{id:1,code:' 012 '}]);
+});

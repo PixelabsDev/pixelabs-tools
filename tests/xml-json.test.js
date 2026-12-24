@@ -95,3 +95,28 @@ describe('JSON to XML output', () => {
     expect(document.getElementById('msg2').textContent).toContain('Invalid XML element or attribute name');
   });
 });
+
+test('rejects a browser parsererror nested inside a partial root and hides prior output', () => {
+  document.body.innerHTML = '<textarea id="xml-in"></textarea><button id="x2j-btn"></button><textarea id="x2j-out"></textarea><div id="x2j-wrap"></div><button id="copy-x2j-btn"></button><button id="dl-x2j-btn"></button><div id="msg1"></div><textarea id="json-in"></textarea><button id="j2x-btn"></button><textarea id="j2x-out"></textarea><div id="j2x-wrap"></div><button id="copy-j2x-btn"></button><button id="dl-j2x-btn"></button><div id="msg2"></div>';
+  const NativeParser = window.DOMParser;
+  try {
+    window.DOMParser = class {
+      parseFromString(input, type) {
+        return new NativeParser().parseFromString(input === '<root><child></root>' ?
+          '<root><parsererror xmlns="http://www.w3.org/1999/xhtml" style="color:red"><h3>XML error</h3><div>Partial tree error</div></parsererror><child/></root>' : input, type);
+      }
+    };
+    eval(xmlJsonJs);
+    const input = document.getElementById('xml-in'), output = document.getElementById('x2j-out');
+    input.value = '<root>valid</root>';
+    document.getElementById('x2j-btn').click();
+    expect(output.value).toContain('valid');
+    input.value = '<root><child></root>';
+    document.getElementById('x2j-btn').click();
+    expect(output.value).toBe('');
+    expect(document.getElementById('msg1').textContent).toMatch(/^Invalid XML/);
+    expect(document.getElementById('x2j-wrap').classList.contains('hidden')).toBe(true);
+  } finally {
+    window.DOMParser = NativeParser;
+  }
+});

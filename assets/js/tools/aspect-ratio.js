@@ -13,39 +13,48 @@
     sizes: document.getElementById("sizes")
   };
 
-  var COMMON = [
-    ["HD", 1280], ["Full HD", 1920], ["2K", 2560], ["4K UHD", 3840], ["720p", 1280],
-    ["Instagram post", 1080], ["Instagram story", 1080], ["YouTube thumb", 1280], ["Twitter/X post", 1200]
-  ];
+  var LONG_EDGES = [720, 1080, 1200, 1280, 1920, 2560, 3840];
+  // A named preset applies only when BOTH pixel dimensions match.
+  var EXACT_NAMES = {
+    "1280x720": "HD / 720p · YouTube thumbnail",
+    "1920x1080": "Full HD / 1080p",
+    "2560x1440": "QHD / 1440p",
+    "3840x2160": "4K UHD",
+    "1080x1080": "Instagram square post",
+    "1080x1920": "Instagram story"
+  };
 
   function compute() {
-    var rw = parseFloat(els.rw.value) || 0;
-    var rh = parseFloat(els.rh.value) || 0;
-    if (rw <= 0 || rh <= 0) { els.result.textContent = "Enter a valid ratio."; els.result.className = "msg err"; els.sizes.innerHTML = ""; return; }
-    var px = parseFloat(els.px.value) || 0;
+    var rw = Number(els.rw.value);
+    var rh = Number(els.rh.value);
+    if (!Number.isFinite(rw) || !Number.isFinite(rh) || rw <= 0 || rh <= 0) { els.result.textContent = "Enter a valid ratio."; els.result.className = "msg err"; els.sizes.innerHTML = ""; return; }
+    var px = Number(els.px.value);
     var ratio = rw / rh;
+    if (!Number.isFinite(ratio) || ratio <= 0) { els.result.textContent = "Enter a valid ratio."; els.result.className = "msg err"; els.sizes.innerHTML = ""; return; }
 
     var out;
-    if (px <= 0) {
-      out = "Enter pixels to calculate.";
+    var validPx = Number.isSafeInteger(px) && px > 0;
+    if (!validPx) {
+      out = "Enter a positive whole number of pixels.";
     } else if (els.side.value === "w") {
       var h = Math.round(px / ratio);
-      out = "Width " + px + " px  →  Height " + h + " px   (" + ratio.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + ":1)";
+      if (h < 1 || !Number.isSafeInteger(h)) { validPx = false; out = "The calculated height is outside the supported pixel range."; } else out = "Width " + px + " px  →  Height " + h + " px   (" + ratio.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + ":1)";
     } else {
       var w = Math.round(px * ratio);
-      out = "Height " + px + " px  →  Width " + w + " px   (" + ratio.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + ":1)";
+      if (w < 1 || !Number.isSafeInteger(w)) { validPx = false; out = "The calculated width is outside the supported pixel range."; } else out = "Height " + px + " px  →  Width " + w + " px   (" + ratio.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + ":1)";
     }
     els.result.textContent = out;
-    els.result.className = "msg ok";
+    els.result.className = validPx ? "msg ok" : "msg err";
 
     /* size table */
     els.sizes.innerHTML = "";
     var table = document.createElement("div");
-    COMMON.forEach(function (row) {
-      var name = row[0], long = row[1];
+    LONG_EDGES.forEach(function (long) {
       var w, h;
       if (ratio >= 1) { w = long; h = Math.round(long / ratio); }
       else { h = long; w = Math.round(long * ratio); }
+      if (w < 1 || h < 1) return;
+      var name = EXACT_NAMES[w + "x" + h] || "Long edge: " + long + " px";
       var r = renderFileRow(null, {
         thumb: false,
         nameHtml: escapeHtml(name),

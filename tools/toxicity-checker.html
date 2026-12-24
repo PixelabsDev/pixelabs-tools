@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toxicity Checker — Score Text for Abuse | PixelAbs Tools</title>
-  <meta name="description" content="Check a comment or post for abusive language. A profanity list, harassment-phrase rules and a DistilBERT model score the text and show you the raw number.">
+  <title>Toxicity Checker — Currently Unavailable | PixelAbs Tools</title>
+  <meta name="description" content="Server-side content moderation is currently unavailable because the original scoring service was discontinued.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tools.pixelabs.in/tools/toxicity-checker.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PixelAbs Tools">
-  <meta property="og:title" content="Toxicity Checker — Score Text for Abuse | PixelAbs Tools">
-  <meta property="og:description" content="Check a comment or post for abusive language. A profanity list, harassment-phrase rules and a DistilBERT model score the text and show you the raw number.">
+  <meta property="og:title" content="Toxicity Checker — Currently Unavailable | PixelAbs Tools">
+  <meta property="og:description" content="Server-side content moderation is currently unavailable because the original scoring service was discontinued.">
   <meta property="og:url" content="https://tools.pixelabs.in/tools/toxicity-checker.html">
   <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Toxicity Checker — Score Text for Abuse | PixelAbs Tools">
-  <meta name="twitter:description" content="Check a comment or post for abusive language. A profanity list, harassment-phrase rules and a DistilBERT model score the text and show you the raw number.">
+  <meta name="twitter:title" content="Toxicity Checker — Currently Unavailable | PixelAbs Tools">
+  <meta name="twitter:description" content="Server-side content moderation is currently unavailable because the original scoring service was discontinued.">
   <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
   <meta name="theme-color" content="#f6f2ea">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -31,7 +31,7 @@
         "@type": "WebApplication",
         "name": "Toxicity Checker",
         "url": "https://tools.pixelabs.in/tools/toxicity-checker.html",
-        "description": "Check a comment or post for abusive language. A profanity list, harassment-phrase rules and a DistilBERT model score the text and show you the raw number.",
+        "description": "Server-side content moderation is currently unavailable because the original scoring service was discontinued.",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
         "browserRequirements": "Requires JavaScript. Runs in a modern web browser.",
@@ -112,7 +112,7 @@
         </nav>
         <div class="workspace-meta"><span class="workspace-kicker">Cloud utility</span><span class="workspace-mode workspace-mode-cloud"><span aria-hidden="true"></span>Cloud processing</span></div>
         <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> Toxicity Checker</h1>
-        <p class="desc">Paste a comment or post and see how abusive it reads — with the raw score, not just a yes or no.</p>
+        <p class="desc">Server-side scoring of text for abuse. The original service is discontinued; scoring is not available right now.</p>
       </div>
 
       <section class="panel">
@@ -124,12 +124,12 @@
 
         <label class="field" for="tc-input">Text to check</label>
         <textarea id="tc-input" class="tc-input" rows="6" maxlength="5000"
-          placeholder="Paste a comment, a message, a caption…"></textarea>
+          placeholder="Scoring unavailable" disabled></textarea>
 
-        <p class="msg info msg-block" role="status">Current status: the original moderation service was discontinued. The checker may report that it cannot score text until a replacement service is connected.</p>
+        <p class="msg info msg-block" role="status" id="service-status">The original moderation service was discontinued. Checking is disabled until a replacement service is connected; no text will be sent.</p>
         <div class="btn-row">
-          <button class="btn btn-primary" id="run-btn">Check text</button>
-          <button class="btn btn-secondary btn-sm" id="clear-btn">Clear</button>
+          <button class="btn btn-primary" id="run-btn" data-service-status="discontinued" disabled>Check text</button>
+          <button class="btn btn-secondary btn-sm" id="clear-btn" disabled>Clear</button>
         </div>
         <p class="muted note-xs mt-xs">Up to 5,000 characters. Tip: <b>Ctrl/⌘ + Enter</b> to check.</p>
         <div class="msg" id="msg" aria-live="polite" aria-atomic="true"></div>
@@ -166,12 +166,12 @@
           code and the exact sha256 hashes are all in the
           <a href="https://github.com/Vishalkumar-acad/Content-Moderation-Model" target="_blank" rel="noopener">model repository on GitHub</a>
           under the MIT licence — download it and run it yourself if you like.
-          This page is, in effect, a live preview of it.
+          When the service is restored, this page can provide a preview of the model.
         </p>
-        <p class="muted note-xs mt mb-sm">See it in action — this fills the box above:</p>
+        <p class="muted note-xs mt mb-sm">Example text (checking is currently disabled):</p>
         <div class="btn-row">
-          <button class="btn btn-secondary btn-sm" data-sample="Thanks for the detailed write-up — this actually helped a lot.">Example: a friendly comment</button>
-          <button class="btn btn-secondary btn-sm" data-sample="This is the worst take I have seen all week.">Example: blunt criticism</button>
+          <button class="btn btn-secondary btn-sm" disabled data-sample="Thanks for the detailed write-up — this actually helped a lot.">Example: a friendly comment</button>
+          <button class="btn btn-secondary btn-sm" disabled data-sample="This is the worst take I have seen all week.">Example: blunt criticism</button>
         </div>
       </section>
 

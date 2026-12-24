@@ -35,6 +35,17 @@
     }
   }
 
+  els.csvIn.addEventListener("input", function () {
+    els.jsonOut.value = "";
+    els.jsonOutWrap.classList.add("hidden");
+    msg(els.msg1, "", "info");
+  });
+  els.jsonIn.addEventListener("input", function () {
+    els.csvOut.value = "";
+    els.csvOutWrap.classList.add("hidden");
+    msg(els.msg2, "", "info");
+  });
+
   /* drop .csv / .json files onto the textareas */
   [els.csvIn, els.jsonIn].forEach(function (ta) {
     ta.addEventListener("drop", function (e) {
@@ -42,25 +53,60 @@
       if (!f) return;
       e.preventDefault();
       var r = new FileReader();
-      r.onload = function () { ta.value = r.result; };
+      r.onload = function () { ta.value = r.result; ta.dispatchEvent(new Event("input")); };
       r.readAsText(f);
     });
     ta.addEventListener("dragover", function (e) { e.preventDefault(); });
   });
 
+  // CSV has no types. Infer common canonical numbers/booleans only when
+  // their significant digits survive JS number conversion; keep identifiers,
+  // padded values and high-precision values exactly as source text.
+  function inferValue(value) {
+    if (typeof value !== "string") return value;
+    if (value === "") return null;
+    if (/^(true|false)$/i.test(value)) return value.toLowerCase() === "true";
+    if (!/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)) return value;
+    var n = Number(value);
+    if (!Number.isFinite(n) || Object.is(n, -0)) return value;
+    if (Number.isInteger(n) && !Number.isSafeInteger(n)) return value;
+    // Verify normalized decimal digits and exponent round-trip exactly.
+    // Using strings avoids BigInt exponent expansion for pathological inputs.
+    function canonical(str) {
+      var m = str.match(/^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/);
+      if (!m) return null;
+      var frac = m[3] || "";
+      var exponent = Number(m[4] || 0) - frac.length;
+      if (!Number.isSafeInteger(exponent)) return null;
+      var digits = (m[2] + frac).replace(/^0+/, "");
+      if (!digits) return m[1] + "0";
+      var trimmed = digits.replace(/0+$/, "");
+      exponent += digits.length - trimmed.length;
+      return m[1] + trimmed + "e" + exponent;
+    }
+    return canonical(value) === canonical(String(n)) ? n : value;
+  }
+
   /* ---------- CSV -> JSON ---------- */
   els.toJson.addEventListener("click", function () {
-    var text = els.csvIn.value.trim();
-    if (!text) { msg(els.msg1, "Paste some CSV (or drop a .csv file) first.", "err"); return; }
+    var text = els.csvIn.value;
+    els.jsonOut.value = "";
+    els.jsonOutWrap.classList.add("hidden");
+    if (!text.trim()) { msg(els.msg1, "Paste some CSV (or drop a .csv file) first.", "err"); return; }
     try {
-      var res = Papa.parse(text, { header: true, skipEmptyLines: true, dynamicTyping: true });
+      var res = Papa.parse(text, { header: true, skipEmptyLines: true, dynamicTyping: false });
       if (res.errors.length) {
         els.jsonOut.value = "";
         els.jsonOutWrap.classList.add("hidden");
         msg(els.msg1, "Could not parse this CSV: " + res.errors[0].message, "err");
         return;
       }
-      els.jsonOut.value = JSON.stringify(res.data, null, 2);
+      var typed = res.data.map(function (row) {
+        var result = Object.create(null);
+        Object.keys(row).forEach(function (key) { result[key] = inferValue(row[key]); });
+        return result;
+      });
+      els.jsonOut.value = JSON.stringify(typed, null, 2);
       els.jsonOutWrap.classList.remove("hidden");
       msg(els.msg1, "Converted " + res.data.length + " row(s) to JSON.", "ok");
     } catch (e) {
@@ -76,6 +122,8 @@
   /* ---------- JSON -> CSV ---------- */
   els.toCsv.addEventListener("click", function () {
     var text = els.jsonIn.value.trim();
+    els.csvOut.value = "";
+    els.csvOutWrap.classList.add("hidden");
     if (!text) { msg(els.msg2, "Paste some JSON first.", "err"); return; }
     try {
       var data = JSON.parse(text);

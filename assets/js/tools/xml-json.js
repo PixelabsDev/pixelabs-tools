@@ -33,13 +33,24 @@
     }
   }
 
+  els.xmlIn.addEventListener("input", function () {
+    els.x2jOut.value = "";
+    els.x2jWrap.classList.add("hidden");
+    msg(els.msg1, "", "info");
+  });
+  els.jsonIn.addEventListener("input", function () {
+    els.j2xOut.value = "";
+    els.j2xWrap.classList.add("hidden");
+    msg(els.msg2, "", "info");
+  });
+
   [els.xmlIn, els.jsonIn].forEach(function (ta) {
     ta.addEventListener("drop", function (e) {
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       e.preventDefault();
       var r = new FileReader();
-      r.onload = function () { ta.value = r.result; };
+      r.onload = function () { ta.value = r.result; ta.dispatchEvent(new Event("input")); };
       r.readAsText(f);
     });
     ta.addEventListener("dragover", function (e) { e.preventDefault(); });
@@ -57,9 +68,17 @@
 
     // XML-mode nodes are copied into JSON and never attached to the HTML DOM.
     var doc = parser.parseFromString(source, "application/xml");
-    var root = doc.documentElement;
-    if (root && root.localName === "parsererror" &&
-        root.namespaceURI === "http://www.mozilla.org/newlayout/xml/parsererror.xml") {
+    // Chromium embeds parsererror inside the partially parsed root; Firefox
+    // and other engines may return parsererror as the root itself.
+    // Firefox/jsdom use the parsererror namespace; Chromium uses XHTML
+    // and inserts a styled diagnostic block (heading plus error details).
+    var mozillaErrors = doc.getElementsByTagNameNS("http://www.mozilla.org/newlayout/xml/parsererror.xml", "parsererror");
+    var chromeErrors = Array.from(doc.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "parsererror"));
+    var chromeDiagnostic = chromeErrors.some(function (node) {
+      return node.hasAttribute("style") && node.getElementsByTagNameNS(node.namespaceURI, "h3").length &&
+        node.getElementsByTagNameNS(node.namespaceURI, "div").length;
+    });
+    if (mozillaErrors.length || chromeDiagnostic) {
       throw new Error("Invalid XML — check the tags.");
     }
     if (!doc.documentElement) {
@@ -108,6 +127,8 @@
 
   els.x2j.addEventListener("click", function () {
     var text = els.xmlIn.value.trim();
+    els.x2jOut.value = "";
+    els.x2jWrap.classList.add("hidden");
     if (!text) { msg(els.msg1, "Paste some XML (or drop an .xml file) first.", "err"); return; }
     try {
       var root = parseXml(text);
@@ -179,6 +200,8 @@
 
   els.j2x.addEventListener("click", function () {
     var text = els.jsonIn.value.trim();
+    els.j2xOut.value = "";
+    els.j2xWrap.classList.add("hidden");
     if (!text) { msg(els.msg2, "Paste some JSON first.", "err"); return; }
     try {
       if (text.length > 2 * 1024 * 1024) throw new Error("JSON is too large (2 MB maximum).");

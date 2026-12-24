@@ -211,22 +211,28 @@
     return out.trim();
   }
 
+  function invalidate() {
+    els.out.value = "";
+    els.outPanel.classList.add("hidden");
+  }
+  els.input.addEventListener("input", invalidate);
+
   els.fmt.addEventListener("click", function () {
-    if (!els.input.value.trim()) { toast("Paste some SQL first.", "err"); return; }
+    if (!els.input.value.trim()) { invalidate(); toast("Paste some SQL first.", "err"); return; }
     els.out.value = format(els.input.value);
     els.outPanel.classList.remove("hidden");
     els.outPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   els.min.addEventListener("click", function () {
-    if (!els.input.value.trim()) { toast("Paste some SQL first.", "err"); return; }
+    if (!els.input.value.trim()) { invalidate(); toast("Paste some SQL first.", "err"); return; }
     els.out.value = minify(els.input.value);
     els.outPanel.classList.remove("hidden");
     els.outPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   els.copy.addEventListener("click", function () {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (els.out.value && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(els.out.value).then(function () { toast("SQL copied!", "ok"); });
     }
   });

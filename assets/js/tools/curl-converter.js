@@ -14,16 +14,29 @@
   };
 
   function showMsg(text, kind) {
+    if (kind === "err") clearResult();
     els.msg.textContent = text;
     els.msg.className = "msg " + (kind || "info");
   }
+
+  function clearResult() {
+    els.out.value = "";
+    els.outPanel.classList.add("hidden");
+  }
+  function invalidate() {
+    clearResult();
+    els.msg.textContent = "";
+    els.msg.className = "msg";
+  }
+  els.input.addEventListener("input", invalidate);
+  els.lang.addEventListener("change", invalidate);
 
   /* ---- shell-like tokenizer ---- */
   function tokenize(cmd) {
     /* join line continuations */
     cmd = cmd.replace(/\\\r?\n/g, " ").replace(/\r?\n/g, " ").trim();
     /* drop leading "curl" */
-    cmd = cmd.replace(/^\s*curl\s+/i, "");
+    cmd = cmd.replace(/^\s*curl(?:\s+|$)/i, "");
 
     var tokens = [];
     var i = 0;
@@ -84,15 +97,32 @@
       if (t === "-A" || t === "--user-agent") { req.headers.push("User-Agent: " + tokens[++i]); i++; continue; }
       if (t === "-e" || t === "--referer") { req.headers.push("Referer: " + tokens[++i]); i++; continue; }
       if (t === "-o" || t === "--output" || t === "-s" || t === "--silent" || t === "-i" || t === "--include" || t === "-v" || t === "--verbose" || t === "--url") {
-        if (t === "--url") { req.url = tokens[++i]; }
+        if (t === "--url") {
+          if (req.url) throw new Error("Provide only one URL.");
+          req.url = tokens[++i];
+          if (!req.url) throw new Error("Missing URL.");
+        }
         else if (t === "-o" || t === "--output") { i++; }
         i++; continue;
       }
       if (t.indexOf("-H") === 0 && t.length > 2) { req.headers.push(t.slice(2)); i++; continue; }
       if (t.indexOf("--") === 0) { i++; continue; } /* unknown long flag: skip */
       if (t.indexOf("-") === 0 && t.length === 2) { i++; continue; } /* unknown short flag: skip */
+      if (req.url) throw new Error("Provide only one URL.");
       req.url = t;
       i++;
+    }
+    if (req.url) {
+      // cURL accepts URLs without a scheme. Emit a complete HTTP URL so the
+      // generated fetch request does not accidentally become relative.
+      if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(req.url)) req.url = "http://" + req.url;
+      var parsedUrl;
+      try { parsedUrl = new URL(req.url); }
+      catch (e) { throw new Error("Enter a valid HTTP or HTTPS URL."); }
+      if (["http:", "https:"].indexOf(parsedUrl.protocol) === -1 ||
+          parsedUrl.username || parsedUrl.password || /\s/.test(req.url)) {
+        throw new Error("Use an HTTP or HTTPS URL without credentials.");
+      }
     }
     if (!req.method) req.method = req.data !== null || req.form.length ? "POST" : (req.head ? "HEAD" : "GET");
     if (!/^[A-Za-z][A-Za-z0-9!#$%&'*+.^_`|~-]*$/.test(req.method)) {
@@ -246,7 +276,7 @@
   });
 
   els.copy.addEventListener("click", function () {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (els.out.value && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(els.out.value).then(function () { toast("Code copied!", "ok"); });
     }
   });

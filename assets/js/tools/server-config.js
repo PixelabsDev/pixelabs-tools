@@ -18,8 +18,23 @@
     outTitle: document.getElementById("out-title"),
     out: document.getElementById("out"),
     copy: document.getElementById("copy-btn"),
-    dl: document.getElementById("dl-btn")
+    dl: document.getElementById("dl-btn"),
+    msg: document.getElementById("msg")
   };
+
+  function clearResult() {
+    els.out.value = "";
+    els.outPanel.classList.add("hidden");
+  }
+
+  function clearMessage() {
+    if (els.msg) { els.msg.textContent = ""; els.msg.className = "msg"; }
+  }
+
+  function invalidate() {
+    clearResult();
+    clearMessage();
+  }
 
   function addRow(from, to) {
     var row = document.createElement("div");
@@ -34,7 +49,11 @@
     els.redirects.appendChild(row);
   }
 
-  els.add.addEventListener("click", function () { addRow(); });
+  els.add.addEventListener("click", function () { addRow(); invalidate(); });
+  [els.domain, els.server, els.www, els.optHttps, els.optGzip, els.optCache, els.optHeaders, els.redirects].forEach(function (el) {
+    el.addEventListener("input", invalidate);
+    el.addEventListener("change", invalidate);
+  });
 
   addRow("/old-page", "");
   addRow();
@@ -52,7 +71,10 @@
     if (host.length > 253 || labels.some(function (label) {
       return !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label);
     })) throw new Error("Enter a valid domain name.");
-    return host;
+    // The canonical-host setting defines the www/non-www pair. Normalize a
+    // pasted www URL to the base once, but leave the entered host alone when
+    // the user selects "Leave as it is".
+    return els.www.value !== "skip" && /^www\./i.test(host) ? host.slice(4) : host;
   }
 
   function escapeRegex(value) {
@@ -196,12 +218,12 @@
       L.push("");
       L.push("# www -> non-www");
       L.push("RewriteCond %{HTTP_HOST} ^www\\." + escapeRegex(d) + "$ [NC]");
-      L.push("RewriteRule ^(.*)$ https://" + d + "/$1 [L,R=301]");
+      L.push("RewriteRule ^(.*)$ " + (els.optHttps.checked ? "https://" : "http://") + d + "/$1 [L,R=301]");
     } else if (els.www.value === "www") {
       L.push("");
       L.push("# non-www -> www");
       L.push("RewriteCond %{HTTP_HOST} ^" + escapeRegex(d) + "$ [NC]");
-      L.push("RewriteRule ^(.*)$ https://www." + d + "/$1 [L,R=301]");
+      L.push("RewriteRule ^(.*)$ " + (els.optHttps.checked ? "https://" : "http://") + "www." + d + "/$1 [L,R=301]");
     }
     var reds = rows();
     if (reds.length) {
@@ -246,8 +268,14 @@
 
   els.gen.addEventListener("click", function () {
     var code;
+    invalidate();
     try { code = els.server.value === "nginx" ? genNginx() : genApache(); }
-    catch (e) { toast(e.message || "Please check the domain and redirect values.", "err"); return; }
+    catch (e) {
+      var message = e.message || "Please check the domain and redirect values.";
+      if (els.msg) { els.msg.textContent = message; els.msg.className = "msg err"; }
+      toast(message, "err");
+      return;
+    }
     els.outTitle.textContent = els.server.value === "nginx" ? "nginx.conf" : ".htaccess";
     els.out.value = code;
     els.outPanel.classList.remove("hidden");
@@ -255,7 +283,7 @@
   });
 
   els.copy.addEventListener("click", function () {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (els.out.value && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(els.out.value).then(function () { toast("Config copied!", "ok"); });
     }
   });
