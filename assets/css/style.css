@@ -2735,7 +2735,14 @@ html.dark [data-category] {
   .directory { grid-template-columns: 1fr; gap: 20px; }
   .directory-sidebar { position: static; }
   .sidebar-heading, .sidebar-note { display: none; }
-  .category-filters { flex-direction: row; flex-wrap: wrap; gap: 7px; }
+  .category-filters {
+    flex-direction: row; flex-wrap: nowrap; gap: 7px;
+    max-width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden;
+    padding: 3px 2px 8px; scroll-padding-inline: 2px;
+    overscroll-behavior-x: contain; scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .category-filters button { flex: 0 0 auto; white-space: nowrap; }
   .category-filters button { width: auto; min-height: 44px; background: var(--surface); border-color: var(--border); padding: 9px 12px; font-size: .81rem; }
   .category-filters button span:last-child { display: none; }
   .tool-card { min-height: 152px; }
