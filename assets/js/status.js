@@ -179,7 +179,7 @@
       hero("bad", bad + " service" + (bad > 1 ? "s" : "") + " affected",
         "Some cloud operations may be unavailable. Local tools keep working." + when);
     } else {
-      hero("ok", "All cloud services operational",
+      hero("ok", "All monitored cloud services operational",
         total + " monitored service" + (total > 1 ? "s" : "") + " up" + when);
     }
 

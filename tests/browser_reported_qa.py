@@ -101,6 +101,12 @@ with sync_playwright() as pw:
     test('Timezone valid/invalid',tz)
     def audio():
         go('audio-pitch-speed');p.set_input_files('#file-input',str(td/'one.wav'));p.wait_for_selector('#editor-panel:not(.hidden)')
+        assert p.locator('#slider').get_attribute('min')=='0.25'
+        p.fill('#val','-12')
+        # Numeric entry normalizes on blur; it must never produce a negative
+        # playback rate or the one-frame/46-byte WAV from the older build.
+        assert abs(clip(dl('#export-btn'))-12)<0.05
+        assert p.locator('#val').input_value()=='0.25'
         p.fill('#val','1.5');assert abs(clip(dl('#export-btn'))-2)<0.03
         p.select_option('#proc','cloud');assert p.locator('#export-btn').inner_text()=='Download as MP3'
         p.select_option('#mode','pitch');assert p.locator('#proc').is_disabled() and p.locator('#proc').input_value()=='local'

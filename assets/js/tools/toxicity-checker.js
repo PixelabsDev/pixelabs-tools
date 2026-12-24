@@ -27,6 +27,15 @@
 
   var MAX_CHARS = 5000;
   var busy = false;
+  var serviceDiscontinued = els.runBtn.getAttribute("data-service-status") === "discontinued";
+  var serviceStatus = document.getElementById("service-status");
+  var examples = document.querySelectorAll("[data-sample]");
+  function syncAvailability() {
+    els.runBtn.disabled = els.clearBtn.disabled = els.input.disabled = serviceDiscontinued;
+    examples.forEach(function (button) { button.disabled = serviceDiscontinued; });
+    if (serviceStatus) serviceStatus.hidden = !serviceDiscontinued;
+  }
+  syncAvailability();
 
   function showMsg(text, kind) {
     els.msg.textContent = text;
@@ -91,7 +100,7 @@
   }
 
   function run() {
-    if (busy) return;
+    if (busy || serviceDiscontinued) return;
     var text = (els.input.value || "").trim();
     if (!text) { showMsg("Type or paste some text first.", "err"); return; }
     if (text.length > MAX_CHARS) {
@@ -138,9 +147,9 @@
     els.panel.classList.add("hidden");
   });
 
-  document.querySelectorAll("[data-sample]").forEach(function (b) {
+  examples.forEach(function (b) {
     b.addEventListener("click", function () {
-      if (busy) return;
+      if (busy || serviceDiscontinued) return;
       els.input.value = b.getAttribute("data-sample");
       els.panel.classList.add("hidden");
       showMsg("", "");

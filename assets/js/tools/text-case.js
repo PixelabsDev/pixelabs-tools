@@ -22,7 +22,9 @@
     upper: function (t) { return t.toUpperCase(); },
     lower: function (t) { return t.toLowerCase(); },
     title: function (t) {
-      return t.toLowerCase().replace(/(^|\s|["'(\[{])(\p{L})/gu, function (m, p, c) { return p + c.toUpperCase(); });
+      return t.toLowerCase().replace(/(^|[^\p{L}\p{M}\p{N}'’])(['’]?)(\p{L})/gu, function (m, prefix, quote, c) {
+        return prefix + quote + c.toUpperCase();
+      });
     },
     sentence: function (t) {
       return t.toLowerCase().replace(/(^\s*|[.!?]\s+)(\p{L})/gu, function (m, p, c) { return p + c.toUpperCase(); });
@@ -46,7 +48,7 @@
   document.querySelectorAll("[data-case]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var text = els.input.value;
-      if (!text.trim()) { toast("Type or paste some text first.", "err"); return; }
+      if (!text.trim()) { els.output.textContent = "Converted text will appear here."; toast("Type or paste some text first.", "err"); return; }
       els.output.textContent = CASES[btn.getAttribute("data-case")](text);
     });
   });
@@ -57,7 +59,10 @@
     var l = t ? t.split("\n").length : 0;
     els.stats.textContent = t.length.toLocaleString() + " characters · " + w.toLocaleString() + " words · " + l.toLocaleString() + " lines";
   }
-  els.input.addEventListener("input", updateStats);
+  els.input.addEventListener("input", function () {
+    els.output.textContent = "Converted text will appear here.";
+    updateStats();
+  });
   updateStats();
 
   els.copyBtn.addEventListener("click", function () {

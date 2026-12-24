@@ -119,7 +119,8 @@
         <h2>CSV → JSON</h2>
         <div class="option">
           <label class="field" for="csv-in">Paste CSV, or drop a .csv file on this box</label>
-          <textarea id="csv-in" class="textarea-sm" placeholder="name,city,age
+          <p class="muted note-xs mt-xs">Ordinary numbers and booleans are inferred; leading-zero identifiers and values that cannot round-trip exactly as numbers remain text.</p>
+        <textarea id="csv-in" class="textarea-sm" placeholder="name,city,age
 Akhilesh,Lucknow,28
 Priya,Delhi,31"></textarea>
         </div>

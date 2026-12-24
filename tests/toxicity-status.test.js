@@ -12,3 +12,20 @@ test('HTTP 410 explicitly reports discontinuation, never retries or renders a sc
   expect(document.getElementById('result-panel').classList.contains('hidden')).toBe(true);
   expect(document.getElementById('run-btn').disabled).toBe(false);
 });
+
+test('known discontinued service prevents clicking or keyboard submission and does not upload', () => {
+  const page = fs.readFileSync('./tools/toxicity-checker.html','utf8');
+  document.body.innerHTML = new DOMParser().parseFromString(page,'text/html').body.innerHTML;
+  window.fetch = jest.fn();
+  eval(source);
+  const input = document.getElementById('tc-input');
+  const run = document.getElementById('run-btn');
+  expect(input.disabled).toBe(true);
+  expect(run.disabled).toBe(true);
+  expect(document.getElementById('service-status').hidden).toBe(false);
+  input.value = 'Synthetic fixture';
+  run.click();
+  input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));
+  expect(window.fetch).not.toHaveBeenCalled();
+  expect(document.getElementById('result-panel').classList.contains('hidden')).toBe(true);
+});

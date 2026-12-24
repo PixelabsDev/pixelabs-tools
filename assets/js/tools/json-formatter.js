@@ -24,9 +24,9 @@
       var action = btn.getAttribute("data-action");
       var text = els.input.value.trim();
 
-      if (action === "sample") { els.input.value = SAMPLE; showMsg("Sample JSON loaded.", "info"); return; }
+      if (action === "sample") { els.input.value = SAMPLE; els.output.textContent = "Formatted JSON will appear here."; showMsg("Sample JSON loaded.", "info"); return; }
       if (action === "clear") { els.input.value = ""; els.output.textContent = "Formatted JSON will appear here."; showMsg("", ""); return; }
-      if (!text) { showMsg("Paste some JSON first.", "err"); return; }
+      if (!text) { els.output.textContent = "Formatted JSON will appear here."; showMsg("Paste some JSON first.", "err"); return; }
 
       try {
         var parsed = JSON.parse(text);
@@ -49,6 +49,11 @@
         showMsg("✗ Invalid JSON: " + err.message + pos, "err");
       }
     });
+  });
+
+  els.input.addEventListener("input", function () {
+    els.output.textContent = "Formatted JSON will appear here.";
+    showMsg("", "");
   });
 
   els.copyBtn.addEventListener("click", function () {
