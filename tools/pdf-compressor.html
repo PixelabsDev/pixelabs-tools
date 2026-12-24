@@ -18,7 +18,7 @@
   <meta name="twitter:title" content="PDF Compressor — Reduce PDF Size Online | PixelAbs Tools">
   <meta name="twitter:description" content="Compress PDF files to a smaller size with three quality levels — 100% in your browser. No uploads, no login, no ads, works offline.">
   <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
-  <meta name="theme-color" content="#6366f1">
+  <meta name="theme-color" content="#10261f">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
   <link rel="manifest" href="../manifest.json">
@@ -68,8 +68,9 @@
   }
   </script>
 </head>
-<body>
+<body class="workspace-page">
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="inner">
       <a class="brand" href="../index.html">
@@ -83,9 +84,9 @@
         <a href="../privacy.html">Privacy</a>
       </nav>
       <div class="header-actions">
-        <span class="privacy-pill" title="All processing happens inside your browser. Files never leave your device.">
+        <span class="privacy-pill" title="Local is the default. Selecting Cloud uploads your file for processing.">
           <span class="dot" aria-hidden="true"></span>
-          <span class="label">100% local processing</span>
+          <span class="label">Local first</span>
         </span>
         <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -97,7 +98,7 @@
     </div>
   </header>
 
-  <main class="tool-page">
+  <main class="tool-page" id="main-content">
     <div class="container">
 
       <div class="tool-head">
@@ -109,6 +110,7 @@
           <span class="crumb-sep" aria-hidden="true">/</span>
           <span class="crumb-current" aria-current="page">PDF Compressor</span>
         </nav>
+        <div class="workspace-meta"><span class="workspace-kicker">Utility workspace</span><span class="workspace-mode"><span aria-hidden="true"></span>Local / cloud options</span></div>
         <h1><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg></span> PDF Compressor</h1>
         <p class="desc">Shrink PDF file size right in your browser — pick a quality level and every page is rebuilt as an optimized document. Nothing is ever uploaded.</p>
       </div>
@@ -165,7 +167,7 @@
       <div class="footer-slim">
         <div class="footer-brand">
           <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
-          <p class="footer-tagline">Runs entirely in your browser — nothing is ever uploaded.</p>
+          <p class="footer-tagline">Local mode keeps files on your device; Cloud mode uploads files to process them.</p>
         </div>
         <nav class="links" aria-label="Footer navigation">
           <a href="../index.html">All tools</a>
