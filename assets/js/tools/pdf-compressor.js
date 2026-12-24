@@ -229,6 +229,38 @@
     return go();
   }
 
+  /* Count each file in exactly one outcome: compressed, unchanged or failed. */
+  function summarizeBatch(resultList, originalFiles) {
+    var result = { compressedCount: 0, keptCount: 0, inBytes: 0, outBytes: 0, bad: [] };
+    resultList.forEach(function (o, i) {
+      if (o.error) {
+        result.bad.push(originalFiles[i].name);
+        return;
+      }
+      if (o.kept) result.keptCount++;
+      else result.compressedCount++;
+      result.inBytes += originalFiles[i].size;
+      result.outBytes += o.bytes.length;
+    });
+    var okCount = result.compressedCount + result.keptCount;
+    if (!okCount) {
+      result.message = "Compression failed: " + (result.bad[0] || "unknown error");
+      result.kind = "err";
+      return result;
+    }
+    var m = result.bad.length ? "Done with errors! " : "Done! ";
+    m += result.compressedCount + (result.compressedCount === 1 ? " PDF" : " PDFs") + " compressed.";
+    if (result.keptCount) {
+      m += " " + result.keptCount + (result.keptCount === 1 ? " PDF" : " PDFs") + " unchanged (original kept).";
+    }
+    if (result.bad.length) {
+      m += " " + result.bad.length + (result.bad.length === 1 ? " PDF" : " PDFs") + " failed: " + result.bad.join(", ") + ".";
+    }
+    result.message = m;
+    result.kind = result.bad.length ? "err" : "ok";
+    return result;
+  }
+
   /* ---------- Run all ---------- */
   function run() {
     if (busy) return;
@@ -319,34 +351,11 @@
       busy = false;
       updateButtons();
 
-      var okCount = 0;
-      var inBytes = 0;
-      var outBytes = 0;
-      var bad = [];
-
-      outputs.forEach(function (o, i) {
-        if (o.error) {
-          bad.push(files[i].name);
-          return;
-        }
-        okCount++;
-        inBytes += files[i].size;
-        outBytes += o.bytes.length;
-      });
-
-      if (okCount === 0) {
-        showMsg("Compression failed: " + (bad[0] || "unknown error"), "err");
-        return;
-      }
-      if (bad.length) {
-        showMsg("Done, but these files failed: " + bad.join(", ") + " — try Cloud mode for these (it handles big PDFs better).", "err");
-      } else {
-        var keptCount = 0;
-        outputs.forEach(function (o) { if (o.kept) keptCount++; });
-        var m = "Done! " + okCount + (okCount === 1 ? " PDF" : " PDFs") + " compressed.";
-        if (keptCount) m += " " + keptCount + (keptCount === 1 ? " was" : " were") + " already optimal (original kept).";
-        showMsg(m, "ok");
-      }
+      var batch = summarizeBatch(outputs, files);
+      var inBytes = batch.inBytes;
+      var outBytes = batch.outBytes;
+      showMsg(batch.message, batch.kind);
+      if (batch.compressedCount + batch.keptCount === 0) return;
 
       if (inBytes > outBytes) {
         Savings.add(inBytes - outBytes);
@@ -355,8 +364,8 @@
       var pct = inBytes > 0 ? Math.round((1 - outBytes / inBytes) * 100) : 0;
       summaryEl.innerHTML =
         "<div class='stat'><div class='v'>" + formatBytes(inBytes) + "</div><div class='k'>Original</div></div>" +
-        "<div class='stat good'><div class='v'>" + formatBytes(outBytes) + "</div><div class='k'>Compressed</div></div>" +
-        "<div class='stat'><div class='v'>-" + pct + "%</div><div class='k'>Saved</div></div>";
+        "<div class='stat good'><div class='v'>" + formatBytes(outBytes) + "</div><div class='k'>Output</div></div>" +
+        "<div class='stat'><div class='v'>" + pct + "%</div><div class='k'>Saved</div></div>";
 
       resultsEl.innerHTML = "";
       outputs.forEach(function (o, i) {
@@ -366,7 +375,7 @@
         if (o.error) {
           sizeHtml = "<span class='delta-bad'>Failed</span>";
         } else if (o.kept) {
-          sizeHtml = formatBytes(orig) + " <span class='delta-good'>(already optimal — kept)</span>";
+          sizeHtml = formatBytes(orig) + " <span class='delta-good'>(unchanged — original kept)</span>";
         } else {
           var delta = orig >= o.bytes.length ? "-" + formatBytes(orig - o.bytes.length) : "+" + formatBytes(o.bytes.length - orig);
           var cls = orig >= o.bytes.length ? "delta-good" : "delta-bad";
@@ -445,6 +454,7 @@
   clearBtn.addEventListener("click", clearAll);
 
   /* E2E test hook (also handy for power users in the console). */
+  window.__pdfSummarizeBatch = summarizeBatch;
   window.__pdfCompress = function (file, levelKey) {
     return compressFile(file, LEVELS[levelKey] || LEVELS.medium, null);
   };
