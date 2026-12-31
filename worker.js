@@ -93,6 +93,12 @@ const VENDOR_FALLBACK = {
   "/assets/vendor/exifr.full.umd.js": ["https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js",
     "2bd05117781c12ddd965dee846de3b3f986b5ecb4c7f6a78f2d2ec1db7c65ae7",
     "application/javascript; charset=utf-8"],
+  "/assets/vendor/tinyasr.wasm": ["https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/tinyasr.wasm",
+    "feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7",
+    "application/wasm"],
+  "/assets/vendor/tinyasr-relaxed.wasm": ["https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/tinyasr-relaxed.wasm",
+    "02f5b68c069a71596817992adfdfeb1657e979b39fdb9463c48ecbef7acf1e1d",
+    "application/wasm"],
 };
 
 
@@ -112,6 +118,8 @@ const BACKEND_PATHS = [
   "/audio/speed",
   "/audio/join",
   "/video/gif",
+  "/asr/transcribe",
+  "/asr/languages",
   "/health"
 ];
 
@@ -798,7 +806,9 @@ export default {
           "/api/audio/trim",
           "/api/audio/speed",
           "/api/audio/join",
-          "/api/video/gif"
+          "/api/video/gif",
+          "/api/asr/transcribe",
+          "/api/asr/languages"
         ]
       });
     }

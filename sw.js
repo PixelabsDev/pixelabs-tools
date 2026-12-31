@@ -19,7 +19,7 @@
    ============================================================ */
 "use strict";
 
-var CACHE_VERSION = "pat-v78";
+var CACHE_VERSION = "pat-v79";
 
 /* Scope-relative path helper — prefixes paths with the service worker's
    scope. (Avoids new URL(), which would discard the scope's sub-path for
@@ -63,6 +63,9 @@ var PRECACHE_REL = [
   "/assets/js/tools/audio-trimmer.js",
   "/assets/js/tools/audio-pitch-speed.js",
   "/assets/js/tools/audio-joiner.js",
+  "/assets/js/tools/speech-to-text.js",
+  "/assets/js/asr-config.js",
+  "/assets/js/asr-worker.js",
   "/assets/js/tools/frequency-tone.js",
   "/assets/js/tools/video-to-gif.js",
   "/assets/js/tools/csv-json.js",
@@ -112,6 +115,7 @@ var PRECACHE_REL = [
   "/tools/audio-trimmer.html",
   "/tools/audio-pitch-speed.html",
   "/tools/audio-joiner.html",
+  "/tools/speech-to-text.html",
   "/tools/frequency-tone.html",
   "/tools/video-to-gif.html",
   "/tools/csv-json.html",

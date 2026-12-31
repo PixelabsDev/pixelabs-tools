@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speech to Text — On-Device or Cloud | PixelAbs Tools</title>
+  <meta name="description" content="Transcribe voice recordings or audio files into text using Telegram's lightweight TinyASR models (~34 MB per language). Run privately on-device or via Cloud API.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tools.pixelabs.in/tools/speech-to-text.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PixelAbs Tools">
+  <meta property="og:title" content="Speech to Text — On-Device or Cloud | PixelAbs Tools">
+  <meta property="og:description" content="Transcribe voice recordings or audio files into text using Telegram's lightweight TinyASR models (~34 MB per language). Run privately on-device or via Cloud API.">
+  <meta property="og:url" content="https://tools.pixelabs.in/tools/speech-to-text.html">
+  <meta property="og:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Speech to Text — On-Device or Cloud | PixelAbs Tools">
+  <meta name="twitter:description" content="Transcribe voice recordings or audio files into text using Telegram's lightweight TinyASR models (~34 MB per language). Run privately on-device or via Cloud API.">
+  <meta name="twitter:image" content="https://tools.pixelabs.in/assets/img/icon-512.png">
+  <meta name="theme-color" content="#f6f2ea">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Speech to Text",
+        "url": "https://tools.pixelabs.in/tools/speech-to-text.html",
+        "description": "Transcribe voice recordings or audio files into text using Telegram's lightweight TinyASR models (~34 MB per language). Run privately on-device or via Cloud API.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript. On-device mode uses WebAssembly.",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "PixelAbs",
+          "url": "https://tools.pixelabs.in/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "PixelAbs Tools",
+            "item": "https://tools.pixelabs.in/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Speech to Text",
+            "item": "https://tools.pixelabs.in/tools/speech-to-text.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="workspace-page">
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="../index.html">
+        <img src="../assets/img/icon-192.png" alt="PixelAbs Tools logo" width="30" height="30">
+        <span>PixelAbs&nbsp;Tools</span>
+      </a>
+      <nav class="site-nav" id="site-nav-menu" aria-label="Primary">
+        <a href="../index.html">Tools</a>
+        <a href="../about.html">About</a>
+        <a href="../status.html">Status</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+      <div class="header-actions">
+        <span class="privacy-pill" id="privacy-pill" title="On-Device keeps audio on your device. Cloud API uploads audio for transcription and deletes it immediately.">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label" id="privacy-pill-label">Local first</span>
+        </span>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark / light theme" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-menu" aria-label="Toggle navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="tool-page" id="main-content">
+    <div class="container">
+
+      <div class="tool-head">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a class="back" href="../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            All tools
+          </a>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <span class="crumb-current" aria-current="page">Speech to Text</span>
+        </nav>
+        <div class="workspace-meta">
+          <span class="workspace-kicker">Audio utility</span>
+          <span class="workspace-mode" id="workspace-mode-badge"><span aria-hidden="true"></span>On-device / cloud</span>
+        </div>
+        <h1>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </span>
+          Speech to Text
+        </h1>
+        <p class="desc">Convert speech or audio recordings to text using Telegram's lightweight TinyASR models (~34 MB per language). Choose private on-device processing or the Cloud API.</p>
+      </div>
+
+      <section class="panel" aria-labelledby="stt-settings-title">
+        <h2 id="stt-settings-title">Settings</h2>
+
+        <fieldset class="stt-mode-group">
+          <legend>Processing mode</legend>
+          <div class="stt-segmented">
+            <label class="stt-segment">
+              <input type="radio" name="stt-mode" value="local" id="mode-local" checked>
+              <span class="stt-segment-title">On-Device (Local)</span>
+              <span class="stt-segment-sub">Downloads ~34 MB model once; audio never leaves your browser</span>
+            </label>
+            <label class="stt-segment">
+              <input type="radio" name="stt-mode" value="cloud" id="mode-cloud">
+              <span class="stt-segment-title">Cloud API</span>
+              <span class="stt-segment-sub">Zero browser download; sends audio to our server and deletes it after</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="option mt">
+          <label class="field" for="stt-lang">Language</label>
+          <select id="stt-lang" aria-describedby="stt-lang-note"></select>
+          <div class="stt-lang-row">
+            <span class="stt-badge" id="stt-model-badge">Not downloaded yet</span>
+            <span class="muted note-xs" id="stt-lang-note">Model downloads on demand and stays cached in your browser.</span>
+          </div>
+        </div>
+
+        <div class="stt-progress-wrap hidden" id="stt-progress-wrap">
+          <div class="stt-progress-head">
+            <span id="stt-progress-label">Preparing…</span>
+            <span id="stt-progress-detail"></span>
+          </div>
+          <progress class="stt-progress" id="stt-progress" max="100" value="0" aria-labelledby="stt-progress-label"></progress>
+        </div>
+
+        <div class="stt-cache-bar" id="stt-cache-bar">
+          <span id="stt-cache-summary">Cached models: checking…</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="stt-preload-btn">Download model</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="stt-clear-cache-btn" disabled>Clear cached models</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="stt-input-title">
+        <h2 id="stt-input-title">Record or upload audio</h2>
+        <div class="stt-capture-grid">
+          <div class="stt-mic-card">
+            <div class="stt-mic-head">
+              <span class="stt-mic-title">Microphone</span>
+              <span class="stt-timer" id="stt-timer" aria-live="off">0:00</span>
+            </div>
+            <p class="muted note-xs" id="stt-mic-hint">Live recording resampled to 16 kHz mono float32 for TinyASR.</p>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="stt-mic-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span id="stt-mic-label">Start recording</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="dropzone stt-dropzone" id="dropzone" role="button" tabindex="0" aria-labelledby="dz-title">
+            <input type="file" id="file-input" accept="audio/*,video/*" class="hidden">
+            <span class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </span>
+            <div class="dz-title" id="dz-title">Drop an audio file here or <b>browse</b></div>
+            <div class="dz-sub">MP3, WAV, OGG, M4A, FLAC, WEBM, MP4 — max 25 MB in Cloud mode</div>
+          </div>
+        </div>
+
+        <audio id="stt-player" class="stt-player hidden" controls preload="metadata"></audio>
+
+        <div class="btn-row mt-sm" style="align-items: center;">
+          <div class="msg" id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="stt-retry-btn">Retry</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="stt-output-title">
+        <div class="stt-output-head">
+          <h2 id="stt-output-title">Transcript</h2>
+          <label class="stt-inline-check">
+            <input type="checkbox" id="stt-timestamps">
+            <span>Show timestamps</span>
+          </label>
+        </div>
+
+        <div id="stt-transcript" class="stt-transcript" tabindex="0" aria-label="Transcription output">
+          <span class="stt-empty">Your transcript will appear here. Record from your microphone or upload an audio file.</span>
+        </div>
+
+        <div class="stt-metrics hidden" id="stt-metrics"></div>
+
+        <div class="btn-row mt-sm">
+          <button type="button" class="btn btn-primary btn-sm" id="stt-copy-btn" disabled>Copy text</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="stt-dl-txt-btn" disabled>Download .txt</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="stt-dl-json-btn" disabled>Download .json</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="stt-clear-btn" disabled>Clear</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>How it works</h2>
+        <p class="muted note-xs">
+          Both modes use the same open-source <b>Telegram TinyASR</b> models (Apache-2.0) and identical audio preprocessing:
+          <b>16 kHz, mono, float32 PCM clamped to [-1, 1]</b>. Language packs (~30–40 MB gzipped) are fetched strictly on demand
+          from GitHub and never pre-loaded. In <b>On-Device</b> mode, models are stored in your browser's Cache API so each language
+          downloads only once; in <b>Cloud API</b> mode, our server fetches the pack into a temporary folder, processes the audio,
+          deletes the audio immediately, and cleans up idle model files automatically.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <div class="footer-slim">
+        <div class="footer-brand">
+          <a class="footer-logo" href="../index.html" aria-label="PixelAbs Tools — home"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>PixelAbs Tools</a>
+          <p class="footer-tagline">On-Device mode keeps audio on your device; Cloud API sends audio for transcription and deletes it immediately.</p>
+        </div>
+        <nav class="links" aria-label="Footer navigation">
+          <a href="../index.html">All tools</a>
+          <a href="../about.html">About</a>
+          <a href="../status.html">Status</a>
+          <a href="../terms.html">Terms</a>
+          <a href="../privacy.html">Privacy</a>
+          <a href="https://github.com/Vishalkumar-acad/pixelabs-tools" target="_blank" rel="noopener">GitHub</a>
+          <span>&copy; <span id="year"></span></span>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span class="saved-note" id="savings-note"></span></div>
+    </div>
+  </footer>
+
+  <div id="toast-root"></div>
+  <script src="../assets/js/common.js"></script>
+  <script src="../assets/js/cloud.js"></script>
+  <script src="../assets/js/asr-config.js"></script>
+  <script src="../assets/js/tools/speech-to-text.js"></script>
+</body>
+</html>

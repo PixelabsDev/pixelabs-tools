@@ -65,4 +65,13 @@ fetch "https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js" \
       "assets/vendor/exifr.full.umd.js" \
       "2bd05117781c12ddd965dee846de3b3f986b5ecb4c7f6a78f2d2ec1db7c65ae7"
 
+# TinyASR WebAssembly runtimes (Apache-2.0, pinned commit; language models are fetched on demand)
+fetch "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/tinyasr.wasm" \
+      "assets/vendor/tinyasr.wasm" \
+      "feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7"
+
+fetch "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/web/tinyasr-relaxed.wasm" \
+      "assets/vendor/tinyasr-relaxed.wasm" \
+      "02f5b68c069a71596817992adfdfeb1657e979b39fdb9463c48ecbef7acf1e1d"
+
 echo "Vendor libraries ready."
