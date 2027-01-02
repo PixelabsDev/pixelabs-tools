@@ -19,7 +19,12 @@
    ============================================================ */
 "use strict";
 
-var CACHE_VERSION = "pat-v79";
+var CACHE_VERSION = "pat-v80";
+var SPEECH_MODEL_CACHE = "pixelabs-tinyasr-models-v1";
+var SPEECH_RUNTIMES = [
+  "/assets/vendor/tinyasr.wasm",
+  "/assets/vendor/tinyasr-relaxed.wasm"
+];
 
 /* Scope-relative path helper — prefixes paths with the service worker's
    scope. (Avoids new URL(), which would discard the scope's sub-path for
@@ -146,9 +151,16 @@ self.addEventListener("install", function (event) {
       .then(function (cache) {
         /* Add files individually so one transient failure cannot
            break the whole install (addAll is all-or-nothing). */
-        return Promise.all(PRECACHE.map(function (url) {
-          return cache.add(url).catch(function () { /* skip missing assets */ });
-        }));
+        return caches.keys().then(function (keys) {
+          /* For people who have used on-device speech, keep the current
+             WASM runtimes available after replacing the old asset cache.
+             Other visitors still fetch the runtimes only on demand. */
+          var urls = keys.indexOf(SPEECH_MODEL_CACHE) !== -1
+            ? PRECACHE.concat(SPEECH_RUNTIMES.map(P)) : PRECACHE;
+          return Promise.all(urls.map(function (url) {
+            return cache.add(url).catch(function () { /* skip missing assets */ });
+          }));
+        });
       })
       .then(function () { return self.skipWaiting(); })
   );
@@ -158,7 +170,9 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== CACHE_VERSION) return caches.delete(key);
+        /* Cache Storage is shared by the origin. Never remove a tool's
+           durable downloads (or another feature's cache) on site updates. */
+        if (/^pat-v\d+$/.test(key) && key !== CACHE_VERSION) return caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
